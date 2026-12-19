@@ -27,6 +27,7 @@ import { Text, View } from "nitro-ui-renderer";
 
 import { useMessages } from "../../i18n/messages.ts";
 import { environmentPresentations } from "../../state/environments.ts";
+import { preferencesAtom } from "../../state/preferences.ts";
 import { serverEnvironment } from "../../state/server.ts";
 import { environmentThreadDetails } from "../../state/threads.ts";
 import { Icon } from "../../ui/Icon.tsx";
@@ -309,7 +310,13 @@ function HandoffEndpoint(props: {
     model?.name ??
     props.model ??
     (provider ? resolveProviderInstanceDisplayName(provider) : props.instanceId);
-  const showBadge = provider !== undefined && shouldShowInstanceBadge(provider, props.providers);
+  const providerInstanceBadgesEnabled = useAtomValue(
+    preferencesAtom,
+    (preferences) => preferences.providerInstanceBadgesEnabled,
+  );
+  const showBadge =
+    provider !== undefined &&
+    shouldShowInstanceBadge(provider, props.providers, providerInstanceBadgesEnabled);
   return (
     <Pressable
       onPress={() =>

@@ -1133,7 +1133,16 @@ export const make = Effect.gen(function* () {
     window.on("move", scheduleBoundsPersist);
     window.on("maximize", scheduleBoundsPersist);
     window.on("unmaximize", scheduleBoundsPersist);
-    window.on("close", () => {
+    window.on("close", (event) => {
+      if (
+        environment.platform !== "darwin" &&
+        tray !== null &&
+        trayWindow === window &&
+        !Effect.runSyncWith(context)(Ref.get(desktopState.quitting))
+      ) {
+        event.preventDefault();
+        hideToTray(window);
+      }
       runFork(flushBoundsPersist);
     });
     if (ensureTray(window, iconPaths)) {

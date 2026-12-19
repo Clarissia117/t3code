@@ -17,9 +17,10 @@ export {
 
 export function useThreadRowProviderInstanceResolver(
   providersByEnvironmentId: ReadonlyMap<EnvironmentId, ReadonlyArray<ThreadListProvider>>,
+  showInstanceBadges = false,
 ): (thread: EnvironmentThreadShell) => ThreadRowProviderInstance | null {
   return useMemo(
-    () => createThreadRowProviderInstanceResolver(providersByEnvironmentId),
-    [providersByEnvironmentId],
+    () => createThreadRowProviderInstanceResolver(providersByEnvironmentId, showInstanceBadges),
+    [providersByEnvironmentId, showInstanceBadges],
   );
 }

@@ -1657,6 +1657,9 @@ export default function ChatView(props: ChatViewProps) {
     loadBalancingEnabled: settings.loadBalancingEnabled,
     loadBalancingWeights: settings.loadBalancingWeights,
   }));
+  const providerInstanceBadgesEnabled = useClientSettings(
+    (settings) => settings.providerInstanceBadgesEnabled,
+  );
   const canAutoBalanceDraft = Boolean(
     draftId &&
     !machineLocked &&
@@ -4453,6 +4456,7 @@ export default function ChatView(props: ChatViewProps) {
                                   shouldShowInstanceBadge(
                                     selectedProviderEntry,
                                     providerInstanceEntries,
+                                    providerInstanceBadgesEnabled,
                                   )
                                 }
                                 modelLabel={providerSubagentModelLabel}

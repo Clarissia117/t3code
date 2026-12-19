@@ -76,6 +76,7 @@ import {
   shouldShowInstanceBadge,
   type ProviderInstanceEntry,
 } from "../../providerInstances";
+import { useClientSettings } from "../../hooks/useSettings";
 import { formatShortTimestamp } from "../../timestampFormat";
 import { getTriggerDisplayModelName } from "./providerIconUtils";
 import { ProviderInstanceIcon, providerTextColor } from "./ProviderInstanceIcon";
@@ -335,6 +336,9 @@ export function EnvironmentSubagentAvatar({
   const providerEnvironmentId = remote?.environmentId ?? environmentId;
   const providersAtom = providersIgnoringCheckedAtAtom(providerEnvironmentId);
   const settings = useAtomValue(serverEnvironment.settingsValueAtom(providerEnvironmentId));
+  const providerInstanceBadgesEnabled = useClientSettings(
+    (clientSettings) => clientSettings.providerInstanceBadgesEnabled,
+  );
   const entries = (providers: ReadonlyArray<ServerProvider>) => {
     const derived = deriveProviderInstanceEntries(providers);
     return settings ? brandProviderInstanceEntries(derived, settings) : derived;
@@ -359,12 +363,15 @@ export function EnvironmentSubagentAvatar({
       entries(providers).find((entry) => entry.instanceId === providerInstanceId)?.customIcon,
   );
   const showBadge = useAtomValue(providersAtom, (providers) => {
+    if (!providerInstanceBadgesEnabled) return false;
     const all = entries(providers);
     const entry = all.find((candidate) => candidate.instanceId === providerInstanceId);
-    return entry !== undefined && shouldShowInstanceBadge(entry, all);
+    return (
+      entry !== undefined && shouldShowInstanceBadge(entry, all, providerInstanceBadgesEnabled)
+    );
   });
   const anyInstanceBadge = useAtomValue(providersAtom, (providers) =>
-    hasInstanceBadge(entries(providers)),
+    hasInstanceBadge(entries(providers), providerInstanceBadgesEnabled),
   );
   const iconUrl = useAtomValue(
     providersAtom,
@@ -886,8 +893,13 @@ function HandoffEndpoint(props: {
   readonly instanceId: ProviderInstanceId;
   readonly model?: string | undefined;
 }) {
+  const providerInstanceBadgesEnabled = useClientSettings(
+    (settings) => settings.providerInstanceBadgesEnabled,
+  );
   const entry = props.entries.find((candidate) => candidate.instanceId === props.instanceId);
-  const showBadge = entry !== undefined && shouldShowInstanceBadge(entry, props.entries);
+  const showBadge =
+    entry !== undefined &&
+    shouldShowInstanceBadge(entry, props.entries, providerInstanceBadgesEnabled);
   const model = props.model?.trim();
   const providerModel =
     model === undefined || model.length === 0

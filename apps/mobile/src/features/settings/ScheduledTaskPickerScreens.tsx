@@ -1,3 +1,4 @@
+import { useAtomValue } from "@effect/atom-react";
 import { msg, T, useGT, useMessages } from "gt-react-native";
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
 import { LegendList } from "@legendapp/list/react-native";
@@ -15,6 +16,7 @@ import { AppText as Text } from "../../components/ui/AppText";
 import { SelectionRow } from "../../components/ui/SelectionRow";
 import { useSearchToolbarInset } from "../../components/ui/useBarInset";
 import { buildModelOptions, groupByProvider } from "../../lib/modelOptions";
+import { providerInstanceBadgesEnabledAtom } from "../../state/preferences";
 import {
   useDestinationThreadShells,
   useEnvironmentServerConfig,
@@ -43,9 +45,18 @@ export function ScheduledTaskModelPickerRouteScreen() {
   const config = useEnvironmentServerConfig(editor?.environmentId ?? null);
   const selectedModel = editor?.draft.modelSelection ?? null;
   const projectId = editor?.draft.projectId ?? null;
+  const providerInstanceBadgesEnabled = useAtomValue(providerInstanceBadgesEnabledAtom) === true;
   const models = useMemo(
-    () => buildModelOptions(config, selectedModel, undefined, projectId),
-    [config, selectedModel, projectId],
+    () =>
+      buildModelOptions(
+        config,
+        selectedModel,
+        undefined,
+        projectId,
+        false,
+        providerInstanceBadgesEnabled,
+      ),
+    [config, selectedModel, projectId, providerInstanceBadgesEnabled],
   );
   const providerGroups = useMemo(() => groupByProvider(models), [models]);
 

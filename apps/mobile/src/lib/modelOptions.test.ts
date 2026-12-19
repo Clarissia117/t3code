@@ -135,7 +135,15 @@ describe("mobile model options", () => {
     const groups = groupByProvider(buildModelOptions(config, null, undefined, null));
 
     expect(groups.map((group) => group.providerLabel)).toEqual(["Antigravity", "Antigravity 2"]);
-    expect(groups.map((group) => group.models[0]?.providerBadge?.showBadge)).toEqual([true, true]);
+    expect(groups.map((group) => group.models[0]?.providerBadge?.showBadge)).toEqual([
+      false,
+      false,
+    ]);
+    expect(
+      groupByProvider(buildModelOptions(config, null, undefined, null, false, true)).map(
+        (group) => group.models[0]?.providerBadge?.showBadge,
+      ),
+    ).toEqual([true, true]);
   });
 
   it("keeps accounts in the continuation group and excludes other providers", () => {

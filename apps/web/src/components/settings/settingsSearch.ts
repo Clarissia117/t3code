@@ -408,6 +408,16 @@ const SETTINGS_SEARCH_ITEMS = [
     ],
   },
   {
+    id: "provider-instance-badges",
+    title: msg("Provider instance badges"),
+    to: "/settings/appearance",
+    searchTerms: [
+      msg(
+        "provider account instance badges initials tabs avatar icon accent color distinguish multiple accounts QC WC",
+      ),
+    ],
+  },
+  {
     id: "chat-width",
     title: msg("Chat width"),
     to: "/settings/appearance",

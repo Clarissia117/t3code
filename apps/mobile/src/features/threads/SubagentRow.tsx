@@ -1,3 +1,4 @@
+import { useAtomValue } from "@effect/atom-react";
 import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import {
   normalizeProviderAccentColor,
@@ -24,6 +25,7 @@ import { SymbolView } from "../../components/ui/AppSymbol";
 import { ProviderIcon, ProviderInstanceIcon } from "../../components/ProviderIcon";
 import { cn } from "../../lib/cn";
 import { useEnvironmentServerConfig, useProject, useQuietThreadShell } from "../../state/entities";
+import { providerInstanceBadgesEnabledAtom } from "../../state/preferences";
 import { SUBAGENT_TONE_TEXT_CLASS, SubagentStatusDot } from "./SubagentStatusDot";
 import { resolveSubagentRowPresentation } from "./threadAgentsPresentation";
 
@@ -158,6 +160,7 @@ function normalizeServerProviders(config: ServerConfig | null | undefined) {
 /** Precomputes normalized provider entries and instance badge flags once per server config. */
 export function buildSubagentProviderLookup(
   config: ServerConfig | null | undefined,
+  showInstanceBadges = false,
 ): SubagentProviderLookup {
   const providers = normalizeServerProviders(config);
   const byInstanceId = new Map<
@@ -167,7 +170,7 @@ export function buildSubagentProviderLookup(
   for (const provider of providers) {
     byInstanceId.set(provider.instanceId, {
       provider,
-      showBadge: shouldShowInstanceBadge(provider, providers),
+      showBadge: shouldShowInstanceBadge(provider, providers, showInstanceBadges),
     });
   }
   return { byInstanceId };
@@ -195,13 +198,15 @@ export function useSubagentProvider(
   subagent: Pick<SubagentRowSubagent, "providerInstanceId" | "remoteChild" | "driver">,
 ) {
   const config = useEnvironmentServerConfig(subagent.remoteChild?.environmentId ?? environmentId);
+  const showInstanceBadges = useAtomValue(providerInstanceBadgesEnabledAtom) === true;
   const providers = normalizeServerProviders(config);
   const provider = providers.find(
     (candidate) => candidate.instanceId === subagent.providerInstanceId,
   );
   return {
     provider,
-    showBadge: provider !== undefined && shouldShowInstanceBadge(provider, providers),
+    showBadge:
+      provider !== undefined && shouldShowInstanceBadge(provider, providers, showInstanceBadges),
     driver: provider?.driver ?? (subagent.remoteChild === undefined ? subagent.driver : undefined),
   };
 }

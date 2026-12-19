@@ -65,6 +65,7 @@ import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { useRef, useState, type ComponentProps, type ReactNode } from "react";
 import type { MessageResolver } from "~/i18n/messages";
 
+import { useClientSettings } from "../../hooks/useSettings";
 import { useArchivedThreadSnapshots } from "../../lib/archivedThreadsState";
 import { buildThreadRouteParams } from "../../threadRoutes";
 import type { SideThreadOpenIntent } from "@t3tools/client-runtime/side-thread";
@@ -542,6 +543,9 @@ export function ThreadRelationshipsPanel(props: {
   const projection = useQuietThreadProjection(ref)?.projection ?? null;
   const providersByEnvironment = useEnvironmentProvidersIgnoringCheckedAt();
   const settings = useAtomValue(serverEnvironment.settingsValueAtom(props.environmentId));
+  const providerInstanceBadgesEnabled = useClientSettings(
+    (clientSettings) => clientSettings.providerInstanceBadgesEnabled,
+  );
   const relationshipShells = useThreadRelationshipShells(ref);
   const hiddenKeys = useHiddenThreadKeys();
   const hidingAnywhere = useAnyEnvironmentHiding();
@@ -1278,7 +1282,7 @@ export function ThreadRelationshipsPanel(props: {
               <DelegatedFromRow
                 delegatedFrom={delegatedFrom}
                 fallbackLabel={currentThread?.linkOrigin?.label}
-                anyInstanceBadge={hasInstanceBadge(providerEntries)}
+                anyInstanceBadge={hasInstanceBadge(providerEntries, providerInstanceBadgesEnabled)}
               />
             </ThreadLineageRowList>
           )}
@@ -1303,7 +1307,10 @@ export function ThreadRelationshipsPanel(props: {
                       provider={providersByEnvironment
                         .get(row.remote.remoteChild.environmentId)
                         ?.find((entry) => entry.instanceId === row.remote.providerInstanceId)}
-                      anyInstanceBadge={hasInstanceBadge(providerEntries)}
+                      anyInstanceBadge={hasInstanceBadge(
+                        providerEntries,
+                        providerInstanceBadgesEnabled,
+                      )}
                     />
                   ) : (
                     renderRelationshipRow(row)

@@ -1,6 +1,7 @@
 import type { ProviderDriverKind, ServerProvider } from "@t3tools/contracts";
 import { mSource, msg } from "gt-react";
 import { BotIcon, type LucideIcon } from "lucide-react";
+import { useClientSettings } from "../../hooks/useSettings";
 import type { MessageResolver } from "../../i18n/messages";
 import { cn } from "../../lib/utils";
 import {
@@ -56,7 +57,7 @@ export function ThreadRelationshipIcon({
   driver,
   provider,
   providerEntries = [],
-  anyInstanceBadge = hasInstanceBadge(providerEntries),
+  anyInstanceBadge,
   status,
   fallbackIcon: FallbackIcon = BotIcon,
 }: {
@@ -69,10 +70,18 @@ export function ThreadRelationshipIcon({
   fallbackIcon?: LucideIcon;
 }) {
   const iconClassName = "size-4 shrink-0 text-muted-foreground";
+  const providerInstanceBadgesEnabled = useClientSettings(
+    (settings) => settings.providerInstanceBadgesEnabled,
+  );
   const entry = driver
     ? providerEntries.find((candidate) => candidate.instanceId === provider?.instanceId)
     : undefined;
-  const showInstanceBadge = entry !== undefined && shouldShowInstanceBadge(entry, providerEntries);
+  const showInstanceBadge =
+    entry !== undefined &&
+    shouldShowInstanceBadge(entry, providerEntries, providerInstanceBadgesEnabled);
+  const showAnyInstanceBadge =
+    providerInstanceBadgesEnabled &&
+    (anyInstanceBadge ?? hasInstanceBadge(providerEntries, providerInstanceBadgesEnabled));
   return (
     <span className="relative inline-flex h-4 min-w-4 shrink-0 items-center justify-center">
       {driver ? (
@@ -94,7 +103,7 @@ export function ThreadRelationshipIcon({
       <span
         className={cn(
           "absolute left-3 size-2 rounded-full border-2 border-card",
-          anyInstanceBadge ? "-top-1" : "-bottom-1",
+          showAnyInstanceBadge ? "-top-1" : "-bottom-1",
           status === "running" ||
             status === "in_progress" ||
             status === "pending" ||

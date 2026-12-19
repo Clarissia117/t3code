@@ -42,6 +42,7 @@ import { cn } from "../../lib/cn";
 import { LIST_SECTION_RADIUS } from "../../components/ui/ListSection";
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
 import { useEnvironmentServerConfig, useProjects, useQuietThreadShell } from "../../state/entities";
+import { providerInstanceBadgesEnabledAtom } from "../../state/preferences";
 import {
   environmentThreadDetails,
   environmentThreadShells,
@@ -299,7 +300,8 @@ export function ThreadAgentsSheet(props: ThreadAgentsSheetProps) {
   const serverConfig = useEnvironmentServerConfig(target.environmentId);
   const allProjects = useProjects();
 
-  const providerLookup = buildSubagentProviderLookup(serverConfig);
+  const providerInstanceBadgesEnabled = useAtomValue(providerInstanceBadgesEnabledAtom) === true;
+  const providerLookup = buildSubagentProviderLookup(serverConfig, providerInstanceBadgesEnabled);
   const projectsById = new Map<ProjectId, OrchestrationProjectShell>();
   for (const project of allProjects) {
     if (project.environmentId === target.environmentId) {

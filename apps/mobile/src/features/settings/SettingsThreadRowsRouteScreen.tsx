@@ -220,6 +220,8 @@ export function SettingsThreadRowsRouteScreen() {
   const insets = useSafeAreaInsets();
   const preferences = useAtomValue(mobilePreferencesAtom);
   const ready = AsyncResult.isSuccess(preferences) && !preferences.waiting;
+  const providerInstanceBadgesEnabled =
+    ready && preferences.value.providerInstanceBadgesEnabled === true;
   const save = useAtomCommand(saveMobilePreferences);
   const { savedConnectionsById } = useSavedRemoteConnections();
   const listEnvironments = useAtomValue(threadListEnvironmentsAtom);
@@ -388,7 +390,11 @@ export function SettingsThreadRowsRouteScreen() {
                   project={sample.project}
                   projectIconFallbacks={undefined}
                   providers={previewProviders}
-                  providerInstance={resolveThreadProviderInstance(previewProviders, sample.thread)}
+                  providerInstance={resolveThreadProviderInstance(
+                    previewProviders,
+                    sample.thread,
+                    providerInstanceBadgesEnabled,
+                  )}
                   environmentLabel={
                     showsEnvironments ? (sample.remote ? remoteLabel : localLabel) : null
                   }

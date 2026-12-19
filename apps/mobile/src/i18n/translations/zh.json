@@ -13057,6 +13057,10 @@
   "20102b1884591f73": "还没有智能体",
   "c3a48b9bbe9004ae": "显示已用比例",
   "9fb5b0ab2b41bf4d": "让用量限制条从已用 0% 增长到 100%，而不是随剩余额度减少。",
+  "a4b06cf43288de2d": "供应商实例角标",
+  "b291ed7774e503ac": "在供应商 logo 旁显示类似 QC 或 WC 的首字母角标，便于区分不同账号。",
+  "a4b06cf43288de2d": "Provider instance badges",
+  "b291ed7774e503ac": "Show initials tabs like QC or WC beside provider logos to tell accounts apart.",
   "e888395725d21116": [
     {
       "i": 1,

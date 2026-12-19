@@ -13983,6 +13983,8 @@
   "20102b1884591f73": "No agents yet",
   "c3a48b9bbe9004ae": "Show usage consumed",
   "9fb5b0ab2b41bf4d": "Fill usage limit bars from 0% to 100% used instead of draining the remaining allowance.",
+  "a4b06cf43288de2d": "Provider instance badges",
+  "b291ed7774e503ac": "Show initials tabs like QC or WC beside provider logos to tell accounts apart.",
   "e888395725d21116": [
     {
       "i": 1,

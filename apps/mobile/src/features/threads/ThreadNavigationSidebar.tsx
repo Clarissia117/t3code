@@ -93,6 +93,7 @@ import {
   ThreadListSnoozedShelfHeader,
   ThreadListWorkingShelfHeader,
 } from "./thread-list-items";
+import { providerInstanceBadgesEnabledAtom } from "../../state/preferences";
 import { useThreadRowProviderInstanceResolver } from "./thread-provider-instance";
 import type { ThreadPrPresentation } from "../../state/thread-pr-presentation";
 import { ThreadPrDemandProvider } from "../../state/thread-pr-demand";
@@ -367,7 +368,11 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
   const rowPermissionsByEnvironmentId = useAtomValue(threadRowPermissionsAtom);
   const { locale: snoozeMenuLocale, presetsByEnvironment: resolvedSnoozePresets } =
     useThreadListSnoozePresets(snoozePresetsByEnvironmentId, now);
-  const resolveProviderInstance = useThreadRowProviderInstanceResolver(providersByEnvironmentId);
+  const providerInstanceBadgesEnabled = useAtomValue(providerInstanceBadgesEnabledAtom) === true;
+  const resolveProviderInstance = useThreadRowProviderInstanceResolver(
+    providersByEnvironmentId,
+    providerInstanceBadgesEnabled,
+  );
   const pendingOrder = usePendingThreadOrder();
   const {
     layout: threadListLayout,

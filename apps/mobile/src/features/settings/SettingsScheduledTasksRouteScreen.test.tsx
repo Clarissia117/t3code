@@ -106,6 +106,10 @@ vi.mock("../../components/ui/ThemedSwitch", () => ({
     onValueChange: (value: boolean) => void;
   }) => <button onClick={() => onValueChange(!value)}>Toggle enabled</button>,
 }));
+vi.mock("../../state/preferences", async () => {
+  const { Atom } = await import("effect/reactivity");
+  return { providerInstanceBadgesEnabledAtom: Atom.make(false) };
+});
 vi.mock("../../state/entities", () => ({
   useProjects: () => [
     { environmentId: "environment", id: "project", title: "Project" },

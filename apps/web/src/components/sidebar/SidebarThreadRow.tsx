@@ -149,6 +149,7 @@ import { ThreadSearchMatchExcerpt } from "../ThreadSearchMatch";
 import { makeWorkspaceFileDropHandlers } from "../chat/workspaceFileDrop";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import { getTriggerDisplayModelName } from "../chat/providerIconUtils";
+import { useClientSettings } from "../../hooks/useSettings";
 import { shouldShowInstanceBadge, type ProviderInstanceEntry } from "../../providerInstances";
 import { useThreadRunningTerminalIds } from "../../state/terminalSessions";
 import { InlineButton } from "../ui/button";
@@ -277,6 +278,9 @@ export function SidebarProviderStack(props: {
   thread: SidebarThreadSummary;
   providerEntryByInstanceId: ReadonlyMap<string, SidebarProviderEntry>;
 }) {
+  const providerInstanceBadgesEnabled = useClientSettings(
+    (settings) => settings.providerInstanceBadgesEnabled,
+  );
   const stack = resolveThreadProviderStack(props.thread);
   const currentInstanceId = stack[stack.length - 1]!;
   const currentEntry = props.providerEntryByInstanceId.get(currentInstanceId) ?? null;
@@ -284,6 +288,7 @@ export function SidebarProviderStack(props: {
   const showInstanceBadge = shouldShowInstanceBadge(
     currentEntry,
     props.providerEntryByInstanceId.values(),
+    providerInstanceBadgesEnabled,
   );
   const current = (
     <ProviderInstanceIcon
@@ -1026,6 +1031,9 @@ const NO_INTENT_PREFETCH = {
 export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowProps) {
   const gt = useGT();
   const messages = useMessages();
+  const providerInstanceBadgesEnabled = useClientSettings(
+    (settings) => settings.providerInstanceBadgesEnabled,
+  );
   const {
     isRenaming,
     onCancelRename,
@@ -1154,7 +1162,11 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   const providerEntry = props.providerEntryByInstanceId.get(modelInstanceId) ?? null;
   const showInstanceBadge =
     providerEntry !== null &&
-    shouldShowInstanceBadge(providerEntry, props.providerEntryByInstanceId.values());
+    shouldShowInstanceBadge(
+      providerEntry,
+      props.providerEntryByInstanceId.values(),
+      providerInstanceBadgesEnabled,
+    );
   const selectedModel = providerEntry?.models.find(
     (model) => model.slug === thread.modelSelection.model,
   );
@@ -2393,6 +2405,9 @@ export const SidebarSearchResultRow = memo(function SidebarSearchResultRow(props
   onFileDropThreads: (threadRef: ScopedThreadRef, files: File[]) => void;
 }) {
   const messages = useMessages();
+  const providerInstanceBadgesEnabled = useClientSettings(
+    (settings) => settings.providerInstanceBadgesEnabled,
+  );
   const thread =
     useQuietThreadShell(scopeThreadRef(props.thread.environmentId, props.thread.id)) ??
     props.thread;
@@ -2445,7 +2460,11 @@ export const SidebarSearchResultRow = memo(function SidebarSearchResultRow(props
   const providerEntry = props.providerEntryByInstanceId.get(modelInstanceId) ?? null;
   const showInstanceBadge =
     providerEntry !== null &&
-    shouldShowInstanceBadge(providerEntry, props.providerEntryByInstanceId.values());
+    shouldShowInstanceBadge(
+      providerEntry,
+      props.providerEntryByInstanceId.values(),
+      providerInstanceBadgesEnabled,
+    );
   const selectedModel = providerEntry?.models.find(
     (model) => model.slug === thread.modelSelection.model,
   );

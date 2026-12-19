@@ -8,6 +8,7 @@ import {
   resolveDefaultProviderModelSelection,
   resolveProviderInstanceInitials,
   resolveSelectableProviderInstance,
+  shouldShowInstanceBadge,
 } from "./providerInstances";
 
 function provider(input: {
@@ -374,5 +375,38 @@ describe("resolveProviderInstanceInitials", () => {
       "BO",
       "BA",
     ]);
+  });
+});
+
+describe("shouldShowInstanceBadge", () => {
+  it("hides badges by default and shows them when enabled", () => {
+    const entries = deriveProviderInstanceEntries([
+      provider({ provider: ProviderDriverKind.make("codex"), instanceId: "codex" }),
+      provider({ provider: ProviderDriverKind.make("codex"), instanceId: "codex_work" }),
+      provider({
+        provider: ProviderDriverKind.make("claudeAgent"),
+        instanceId: "claude",
+        accentColor: "#3366ff",
+      }),
+    ]);
+
+    expect(entries.map((entry) => shouldShowInstanceBadge(entry, entries, false))).toEqual([
+      false,
+      false,
+      false,
+    ]);
+    expect(entries.map((entry) => shouldShowInstanceBadge(entry, entries, true))).toEqual([
+      true,
+      true,
+      true,
+    ]);
+  });
+
+  it("keeps a lone instance without an accent unbadged when enabled", () => {
+    const entries = deriveProviderInstanceEntries([
+      provider({ provider: ProviderDriverKind.make("codex"), instanceId: "codex" }),
+    ]);
+
+    expect(entries.map((entry) => shouldShowInstanceBadge(entry, entries, true))).toEqual([false]);
   });
 });

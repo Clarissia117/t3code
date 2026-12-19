@@ -29,6 +29,7 @@ describe("decodePreferences", () => {
           baseFontSize: 99,
           codeWordBreak: true,
           usageLimitsShowUsed: true,
+          providerInstanceBadgesEnabled: true,
         }),
       ),
     ).toEqual({
@@ -40,6 +41,7 @@ describe("decodePreferences", () => {
       baseFontSize: 22,
       codeWordBreak: true,
       usageLimitsShowUsed: true,
+      providerInstanceBadgesEnabled: true,
     });
   });
 
@@ -143,6 +145,7 @@ describe("decodePreferences", () => {
       resizeImageAttachments: false,
       openThreadsAtLastUserMessage: true,
       usageLimitsShowUsed: true,
+      providerInstanceBadgesEnabled: true,
     } as const;
     expect(decodePreferences(encodePreferences(preferences))).toEqual(preferences);
   });

@@ -59,6 +59,7 @@ import {
   shortcutLabelForCommand,
 } from "../../keybindings";
 import {
+  useClientSettings,
   useEnvironmentModelPreferences,
   useToggleEnvironmentModelFavorite,
 } from "~/hooks/useSettings";
@@ -399,6 +400,9 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
   useLayoutEffect(() => registerModelPickerContent(view.document), [view]);
   const highlightedModelKeyRef = useRef<string | null>(null);
   const { favorites } = useEnvironmentModelPreferences(props.environmentId);
+  const providerInstanceBadgesEnabled = useClientSettings(
+    (settings) => settings.providerInstanceBadgesEnabled,
+  );
   const activeEntry = props.instanceEntries.find(
     (entry) => entry.instanceId === props.activeInstanceId,
   );
@@ -896,7 +900,9 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
   );
   const badgedInstanceIds = new Set(
     instanceEntries
-      .filter((entry) => shouldShowInstanceBadge(entry, instanceEntries))
+      .filter((entry) =>
+        shouldShowInstanceBadge(entry, instanceEntries, providerInstanceBadgesEnabled),
+      )
       .map((entry) => entry.instanceId),
   );
   const badgeTextByInstanceId = new Map(

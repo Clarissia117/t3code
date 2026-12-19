@@ -48,6 +48,10 @@ vi.mock("../../state/atom-registry", () => ({
       mocks.registry().set(atom, value),
   },
 }));
+vi.mock("../../state/preferences", async () => {
+  const { Atom } = await import("effect/reactivity");
+  return { providerInstanceBadgesEnabledAtom: Atom.make(false) };
+});
 vi.mock("../../state/entities", () => ({
   useProjects: mocks.projects,
   useThreadShells: () => [],

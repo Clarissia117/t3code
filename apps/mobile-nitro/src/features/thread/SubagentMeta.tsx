@@ -27,6 +27,7 @@ import { Text, View } from "nitro-ui-renderer";
 
 import { useMessages } from "../../i18n/messages.ts";
 import { useElapsedClock } from "../../lib/useSecondClock.ts";
+import { preferencesAtom } from "../../state/preferences.ts";
 import { serverEnvironment } from "../../state/server.ts";
 import { environmentThreadShells, projectAtomOrNone } from "../../state/threads.ts";
 import { Icon } from "../../ui/Icon.tsx";
@@ -177,6 +178,7 @@ export interface SubagentProviderLookup {
 /** Precomputes normalized provider entries and instance badge flags once per server config. */
 export function buildSubagentProviderLookup(
   config: ServerConfig | null | undefined,
+  showInstanceBadges = false,
 ): SubagentProviderLookup {
   const providers = normalizeServerProviders(config);
   const byInstanceId = new Map<
@@ -186,7 +188,7 @@ export function buildSubagentProviderLookup(
   for (const provider of providers) {
     byInstanceId.set(provider.instanceId, {
       provider,
-      showBadge: shouldShowInstanceBadge(provider, providers),
+      showBadge: shouldShowInstanceBadge(provider, providers, showInstanceBadges),
     });
   }
   return { byInstanceId };
@@ -217,12 +219,17 @@ export function useSubagentProvider(
     serverEnvironment.configValueAtom(subagent.remoteChild?.environmentId ?? environmentId),
   );
   const providers = useMemo(() => normalizeServerProviders(config), [config]);
+  const showInstanceBadges = useAtomValue(
+    preferencesAtom,
+    (preferences) => preferences.providerInstanceBadgesEnabled,
+  );
   const provider = providers.find(
     (candidate) => candidate.instanceId === subagent.providerInstanceId,
   );
   return {
     provider,
-    showBadge: provider !== undefined && shouldShowInstanceBadge(provider, providers),
+    showBadge:
+      provider !== undefined && shouldShowInstanceBadge(provider, providers, showInstanceBadges),
     driver: provider?.driver ?? (subagent.remoteChild === undefined ? subagent.driver : undefined),
   };
 }

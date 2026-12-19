@@ -757,6 +757,18 @@ export function AppearanceScreen() {
               value={preferencesLoaded ? preferences.usageLimitsShowUsed : null}
               onChange={(usageLimitsShowUsed) => void savePreferences({ usageLimitsShowUsed })}
             />
+            <ToggleRow
+              title={m(msg("Provider instance badges"))}
+              description={m(
+                msg(
+                  "Show initials tabs like QC or WC beside provider logos to tell accounts apart.",
+                ),
+              )}
+              value={preferencesLoaded ? preferences.providerInstanceBadgesEnabled : null}
+              onChange={(providerInstanceBadgesEnabled) =>
+                void savePreferences({ providerInstanceBadgesEnabled })
+              }
+            />
           </GroupedSection>
         </>
       ) : null}

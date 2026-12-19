@@ -1,5 +1,9 @@
 import { useAtomValue } from "@effect/atom-react";
-import { saveMobilePreferences, usageLimitsShowUsedAtom } from "../../state/preferences";
+import {
+  providerInstanceBadgesEnabledAtom,
+  saveMobilePreferences,
+  usageLimitsShowUsedAtom,
+} from "../../state/preferences";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { SettingsSwitchRow } from "./components/SettingsSwitchRow";
 import { useGT } from "gt-react-native";
@@ -21,6 +25,7 @@ export function SettingsAppearanceRouteScreen() {
   const gt = useGT();
   const insets = useSafeAreaInsets();
   const showUsed = useAtomValue(usageLimitsShowUsedAtom);
+  const providerInstanceBadgesEnabled = useAtomValue(providerInstanceBadgesEnabledAtom);
   const savePreferences = useAtomCommand(saveMobilePreferences);
 
   return (
@@ -47,6 +52,15 @@ export function SettingsAppearanceRouteScreen() {
             disabled={showUsed === null}
             value={showUsed === true}
             onValueChange={(value) => void savePreferences({ usageLimitsShowUsed: value })}
+          />
+          <SettingsSwitchRow
+            label={gt`Provider instance badges`}
+            subtitle={gt`Show initials tabs like QC or WC beside provider logos to tell accounts apart.`}
+            disabled={providerInstanceBadgesEnabled === null}
+            value={providerInstanceBadgesEnabled === true}
+            onValueChange={(value) =>
+              void savePreferences({ providerInstanceBadgesEnabled: value })
+            }
           />
           <SettingsRow icon="text.alignleft" label={gt`Thread rows`} target="SettingsThreadRows" />
         </SettingsSection>

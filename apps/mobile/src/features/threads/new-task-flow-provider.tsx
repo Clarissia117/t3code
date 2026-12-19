@@ -48,6 +48,7 @@ import { projectEnvironment } from "../../state/projects";
 import { useLinkedEnvironments } from "../../state/peerLinks";
 import { useEnvironmentQuery } from "../../state/query";
 import { useAtomCommand } from "../../state/use-atom-command";
+import { providerInstanceBadgesEnabledAtom } from "../../state/preferences";
 import {
   appendComposerDraftAttachments,
   type ComposerDraftInsertion,
@@ -255,6 +256,7 @@ export function NewTaskFlowProvider(
 ) {
   const projects = useProjects();
   const messages = useMessages();
+  const providerInstanceBadgesEnabled = useAtomValue(providerInstanceBadgesEnabledAtom) === true;
   const threads = useThreadShells();
   const { savedConnectionsById } = useSavedRemoteConnections();
   const groupingSettings = useMobileProjectGroupingSettings();
@@ -492,6 +494,8 @@ export function NewTaskFlowProvider(
     draftModelSelection ?? projectDefaultModelSelection ?? stickyModelSelection,
     undefined,
     selectedProject?.id ?? null,
+    false,
+    providerInstanceBadgesEnabled,
   );
 
   const selectedDefaultModel = resolveNewTaskModelSelection({

@@ -37,6 +37,7 @@ import { useInspectorPane } from "../../navigation/splitView.ts";
 import type { DetailRoutes } from "../../routes.ts";
 import { environmentPresentations } from "../../state/environments.ts";
 import { peerLinkEnvironment } from "../../state/peerLinks.ts";
+import { preferencesAtom } from "../../state/preferences.ts";
 import { serverEnvironment } from "../../state/server.ts";
 import {
   environmentProjects,
@@ -433,7 +434,14 @@ export function ThreadAgentsScreen(props?: { readonly inspector?: ThreadAgentsIn
   const serverConfig = useAtomValue(serverEnvironment.configValueAtom(threadRef.environmentId));
   const allProjects = useAtomValue(environmentProjects.projectsAtom);
 
-  const providerLookup = useMemo(() => buildSubagentProviderLookup(serverConfig), [serverConfig]);
+  const providerInstanceBadgesEnabled = useAtomValue(
+    preferencesAtom,
+    (preferences) => preferences.providerInstanceBadgesEnabled,
+  );
+  const providerLookup = useMemo(
+    () => buildSubagentProviderLookup(serverConfig, providerInstanceBadgesEnabled),
+    [serverConfig, providerInstanceBadgesEnabled],
+  );
   const projectsById = useMemo(() => {
     const map = new Map<ProjectId, OrchestrationProjectShell>();
     for (const project of allProjects) {

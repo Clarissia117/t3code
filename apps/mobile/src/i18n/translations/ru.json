@@ -15063,6 +15063,8 @@
   "20102b1884591f73": "Агентов пока нет",
   "c3a48b9bbe9004ae": "Показывать израсходованную долю",
   "9fb5b0ab2b41bf4d": "Заполнять полосы лимитов от 0% до 100% расхода вместо уменьшения оставшегося объёма.",
+  "a4b06cf43288de2d": "Provider instance badges",
+  "b291ed7774e503ac": "Show initials tabs like QC or WC beside provider logos to tell accounts apart.",
   "e888395725d21116": [
     {
       "i": 1,

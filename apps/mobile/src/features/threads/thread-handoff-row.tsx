@@ -32,6 +32,7 @@ import { environmentThreadDetails } from "../../state/threads";
 import { EnvironmentMachineSymbol } from "../../components/EnvironmentMachineSymbol";
 import { useEnvironments } from "../../state/environments";
 import { serverEnvironment } from "../../state/server";
+import { providerInstanceBadgesEnabledAtom } from "../../state/preferences";
 import { ThreadContextDivider } from "./thread-context-divider";
 
 type HandoffProvider = ServerProvider & {
@@ -234,7 +235,10 @@ function HandoffEndpoint(props: {
     model?.name ??
     props.model ??
     (provider ? resolveProviderInstanceDisplayName(provider) : props.instanceId);
-  const showBadge = provider !== undefined && shouldShowInstanceBadge(provider, props.providers);
+  const providerInstanceBadgesEnabled = useAtomValue(providerInstanceBadgesEnabledAtom) === true;
+  const showBadge =
+    provider !== undefined &&
+    shouldShowInstanceBadge(provider, props.providers, providerInstanceBadgesEnabled);
   return (
     <Pressable
       accessibilityRole="button"

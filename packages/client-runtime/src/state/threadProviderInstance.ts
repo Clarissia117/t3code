@@ -25,6 +25,7 @@ export interface ThreadRowProviderInstance {
 export function resolveThreadProviderInstance(
   providers: ReadonlyArray<ThreadListProvider> | undefined,
   thread: EnvironmentThreadShell,
+  showInstanceBadges: boolean,
 ): ThreadRowProviderInstance | null {
   if (providers === undefined) return null;
   const instanceId = thread.runtime?.providerInstanceId ?? thread.modelSelection.instanceId;
@@ -45,6 +46,7 @@ export function resolveThreadProviderInstance(
         enabled: provider.enabled,
         acpRegistryAgentId: provider.acpRegistryAgentId,
       })),
+      showInstanceBadges,
     ),
   };
 }
@@ -52,6 +54,7 @@ export function resolveThreadProviderInstance(
 /** Cache per provider-list generation so fresh resolver objects cannot invalidate every memoized row. */
 export function createThreadRowProviderInstanceResolver(
   providersByEnvironmentId: ReadonlyMap<EnvironmentId, ReadonlyArray<ThreadListProvider>>,
+  showInstanceBadges: boolean,
 ): (thread: EnvironmentThreadShell) => ThreadRowProviderInstance | null {
   const cache = new Map<string, ThreadRowProviderInstance | null>();
   return (thread) => {
@@ -62,6 +65,7 @@ export function createThreadRowProviderInstanceResolver(
     const resolved = resolveThreadProviderInstance(
       providersByEnvironmentId.get(thread.environmentId),
       thread,
+      showInstanceBadges,
     );
     cache.set(cacheKey, resolved);
     return resolved;

@@ -178,7 +178,9 @@ function isBadgeSibling(entry: ProviderInstanceBadgeEntry, candidate: ProviderIn
 export function shouldShowInstanceBadge(
   entry: ProviderInstanceBadgeEntry & { readonly accentColor?: string | undefined },
   entries: Iterable<ProviderInstanceBadgeEntry>,
+  enabled: boolean,
 ): boolean {
+  if (!enabled) return false;
   if (normalizeProviderAccentColor(entry.accentColor)) return true;
   let sharedProviderCount = 0;
   for (const candidate of entries) {

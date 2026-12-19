@@ -98,7 +98,7 @@ import { useSelectedThreadWorktree } from "../../state/use-selected-thread-workt
 import { providerWorkspaceSnapshotRefresh } from "../../state/provider-workspace-snapshot-refresh";
 import { threadAllowsProviderSwitch } from "../../state/thread-provider-switching";
 import { environmentServerConfigsAtom, serverEnvironment } from "../../state/server";
-import { mobilePreferencesAtom } from "../../state/preferences";
+import { mobilePreferencesAtom, providerInstanceBadgesEnabledAtom } from "../../state/preferences";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { useNewTaskFlow } from "./new-task-flow-provider";
 import { ScreenContent } from "../../components/ui/ScreenContent";
@@ -353,6 +353,10 @@ function ThreadSettingsSessionProvider(
   const messages = useMessages();
   const registry = use(RegistryContext);
   const preferences = useAtomValue(mobilePreferencesAtom);
+  const providerInstanceBadgesEnabled =
+    AsyncResult.isSuccess(preferences) &&
+    !preferences.waiting &&
+    preferences.value.providerInstanceBadgesEnabled === true;
   const configs = useAtomValue(environmentServerConfigsAtom);
   const config = props.environmentId ? configs.get(props.environmentId) : undefined;
   const settings = config?.settings;
@@ -377,6 +381,7 @@ function ThreadSettingsSessionProvider(
             props.lockedProviderInstanceId,
             props.projectId,
             true,
+            providerInstanceBadgesEnabled,
           ).filter((model) => !model.isHidden || isApplied(model)),
         )
       : props.providerGroups;
@@ -1300,6 +1305,7 @@ export function ExistingThreadSettingsRouteScreen({
   const draftSettings = useComposerDraftSettings(draftKey);
   const threadDraftSettings = useComposerDraftSettings(threadKey);
   const prompt = useComposerDraft(draftKey).text;
+  const providerInstanceBadgesEnabled = useAtomValue(providerInstanceBadgesEnabledAtom) === true;
 
   if (!selectedThread) {
     return <View className="flex-1 bg-sheet" />;
@@ -1321,6 +1327,8 @@ export function ExistingThreadSettingsRouteScreen({
     modelSelection,
     lockedProviderInstanceId,
     selectedThread.projectId,
+    false,
+    providerInstanceBadgesEnabled,
   );
   const updateModelSelection = (selection: ModelSelection) =>
     selectThreadModel(route.params, selection, m);

@@ -293,6 +293,34 @@ export function AppearanceSettingsPanel() {
         />
 
         <SettingsRow
+          {...searchableSetting("provider-instance-badges")}
+          description={gt`Show initials tabs like QC or WC beside provider logos when multiple accounts share a provider or an account has an accent color.`}
+          resetAction={
+            settings.providerInstanceBadgesEnabled !==
+            DEFAULT_UNIFIED_SETTINGS.providerInstanceBadgesEnabled ? (
+              <SettingResetButton
+                ariaLabel={gt`Reset provider instance badges to default`}
+                onClick={() =>
+                  updateSettings({
+                    providerInstanceBadgesEnabled:
+                      DEFAULT_UNIFIED_SETTINGS.providerInstanceBadgesEnabled,
+                  })
+                }
+              />
+            ) : null
+          }
+          control={
+            <Switch
+              checked={settings.providerInstanceBadgesEnabled}
+              onCheckedChange={(checked) =>
+                updateSettings({ providerInstanceBadgesEnabled: Boolean(checked) })
+              }
+              aria-label={gt`Provider instance badges`}
+            />
+          }
+        />
+
+        <SettingsRow
           {...searchableSetting("chat-width")}
           description={gt`Set how wide messages and the composer can grow on large screens.`}
           resetAction={

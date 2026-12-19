@@ -348,6 +348,7 @@ export function buildModelOptions(
   providerInstanceId: ModelSelection["instanceId"] | undefined,
   projectId: ProjectId | null,
   includeHidden = false,
+  showInstanceBadges = false,
 ): ReadonlyArray<ModelOption> {
   if (!config) {
     return computeModelOptions(
@@ -356,6 +357,7 @@ export function buildModelOptions(
       providerInstanceId,
       projectId,
       includeHidden,
+      showInstanceBadges,
     );
   }
   let byArguments = modelOptionsCache.get(config);
@@ -368,6 +370,7 @@ export function buildModelOptions(
     providerInstanceId ?? null,
     projectId,
     includeHidden,
+    showInstanceBadges,
   ]);
   let options = byArguments.get(key);
   if (!options) {
@@ -377,6 +380,7 @@ export function buildModelOptions(
       providerInstanceId,
       projectId,
       includeHidden,
+      showInstanceBadges,
     );
     byArguments.set(key, options);
   }
@@ -389,6 +393,7 @@ function computeModelOptions(
   providerInstanceId: ModelSelection["instanceId"] | undefined,
   projectId: ProjectId | null,
   includeHidden: boolean,
+  showInstanceBadges: boolean,
 ): ReadonlyArray<ModelOption> {
   const options = new Map<string, ModelOption>();
   const lockedProvider = config?.providers.find(
@@ -440,7 +445,11 @@ function computeModelOptions(
     return {
       displayName: entry.displayName,
       ...(accentColor ? { accentColor } : {}),
-      showBadge: shouldShowInstanceBadge({ ...entry, accentColor }, badgeEntries),
+      showBadge: shouldShowInstanceBadge(
+        { ...entry, accentColor },
+        badgeEntries,
+        showInstanceBadges,
+      ),
       initials: resolveProviderInstanceInitials(entry, badgeEntries),
     };
   };

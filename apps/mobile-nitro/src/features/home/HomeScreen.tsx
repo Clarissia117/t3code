@@ -1154,8 +1154,12 @@ function ChatsContent() {
   const providersByEnvironmentId = listEnvironments.providersByEnvironmentId;
   // One resolver per provider list, so rows keep equal contexts until the providers change.
   const resolveProviderInstance = useMemo(
-    () => createThreadRowProviderInstanceResolver(providersByEnvironmentId),
-    [providersByEnvironmentId],
+    () =>
+      createThreadRowProviderInstanceResolver(
+        providersByEnvironmentId,
+        preferences.providerInstanceBadgesEnabled,
+      ),
+    [providersByEnvironmentId, preferences.providerInstanceBadgesEnabled],
   );
   const threadRowLayout = useMemo(
     () =>

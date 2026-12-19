@@ -47,8 +47,11 @@ export interface ProviderInstanceEntry {
 }
 
 /** Status dots share one corner per user, so a badge on one row can't move only that row's dot. */
-export function hasInstanceBadge(entries: ReadonlyArray<ProviderInstanceEntry>): boolean {
-  return entries.some((entry) => shouldShowInstanceBadge(entry, entries));
+export function hasInstanceBadge(
+  entries: ReadonlyArray<ProviderInstanceEntry>,
+  enabled: boolean,
+): boolean {
+  return entries.some((entry) => shouldShowInstanceBadge(entry, entries, enabled));
 }
 
 /**

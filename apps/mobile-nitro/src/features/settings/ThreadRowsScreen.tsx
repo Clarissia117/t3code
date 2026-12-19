@@ -448,6 +448,7 @@ export function ThreadRowsScreen() {
                       providerInstance: resolveThreadProviderInstance(
                         previewProviders,
                         sample.thread,
+                        preferences.providerInstanceBadgesEnabled,
                       ),
                       searchMatch: undefined,
                       searchQuery: "",

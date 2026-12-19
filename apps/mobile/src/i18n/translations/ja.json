@@ -13465,6 +13465,8 @@
   "20102b1884591f73": "エージェントはまだいません",
   "c3a48b9bbe9004ae": "使用済みの割合を表示",
   "9fb5b0ab2b41bf4d": "使用制限バーを残量に応じて減らす代わりに、使用量に応じて0%から100%まで増やします。",
+  "a4b06cf43288de2d": "Provider instance badges",
+  "b291ed7774e503ac": "Show initials tabs like QC or WC beside provider logos to tell accounts apart.",
   "e888395725d21116": [
     {
       "i": 1,
