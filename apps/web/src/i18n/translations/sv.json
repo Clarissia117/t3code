@@ -315,6 +315,28 @@
   "961568ec31c542e9": [["first"], " och ", ["second"]],
   "ece098da718ddc46": [["first"], " och ", ["last"]],
   "4a6cef2560bb9a7d": [["first"], ", ", ["rest"]],
+  "d36e0cf28500dcf8": "Reasoning Effort",
+  "0d4f666524866024": "Deep Thinking",
+  "47af200682d95f3d": "Thinking",
+  "9df526063d9439e9": "Effort",
+  "13e08f2e2f45dc4c": "None",
+  "e295a894d2358baf": "Off",
+  "7e657520719d0ad3": "Minimal",
+  "2e428a61d9a8d48b": "Low",
+  "e013e361c38a9916": "Medium",
+  "8c00d10de59501b4": "High",
+  "d277f1bb54cd06f8": "Extra High",
+  "4948f09be3472181": "Max",
+  "8f270c797709d338": "On (default)",
+  "f06cda31ff0a9ba8": "Default",
+  "6f3ec8bdf8830e06": "Choose reasoning effort level for this session",
+  "c025c117f8019e5c": "Use the model default effort",
+  "d90bea5ec32b7e26": "Briefest reasoning",
+  "c9fa540f1b1ef5e4": "Light reasoning",
+  "4dccd33d459c86b0": "Balanced reasoning",
+  "52a6c141b0a58ccc": "Deep reasoning",
+  "72c6cff38c07a0d9": "Very deep reasoning",
+  "72ff061520692b3b": "Maximum reasoning effort",
   "ecc6d3027eee509d": "Normal",
   "4d4fa2e9cff279f9": [["label"], " på"],
   "c3ebf54d06929c29": [["label"], " av"],
@@ -8340,7 +8362,11 @@
           [
             "term",
             "select",
-            { "cr": "ändringsbegäran", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "ändringsbegäran",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -8349,7 +8375,11 @@
           [
             "term",
             "select",
-            { "cr": "ändringsbegäranden", "mr": "merge requests", "other": "pull requests" }
+            {
+              "cr": "ändringsbegäranden",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
           ]
         ]
       }
@@ -10140,6 +10170,8 @@
   "9c02cb24883723b8": "Ny",
   "6be60e9733a1cef6": "Ta bort från favoriter",
   "3cd02de4e4cc8443": "Lägg till i favoriter",
+  "c970b75f0bcade4d": "Model multiplier",
+  "8b55896cd9047cf2": "Free",
   "5c07d8f2e865bc06": "Inte tillgänglig",
   "d0caab10e0d663f5": ["Modell ", ["label"]],
   "fb5da2e7b41533ea": ["Konfigurera ", ["provider"]],
@@ -13565,7 +13597,17 @@
   "ec4bf0bce12d6b9c": "Länkar...",
   "3e42814d5a07cf27": "Länka",
   "2fa87a620c5db1e0": "Länka pull request",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " vill merga in i ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " vill merga in i ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Kunde inte spara underhållaråtkomst",
   "0132728080519974": [
     "Kunde inte kopiera länken till ",
@@ -15223,7 +15265,14 @@
   "90084d8fffa782d8": "Länkad av dig",
   "d7ed527e069220cf": "Skapad från den här tråden",
   "8f6d43742110dd63": "Länkad av agenten",
-  "a3d03da7c8b9912e": ["länkad", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "länkad",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Hittad i stacken",
   "edd5611a96a67013": "Avfärdad",
   "3d6039f3e56f6448": "Väntar på värdens status",
@@ -15255,10 +15304,24 @@
   "5f029a6440de2840": "Länkade objekt är inte tillgängliga",
   "f4c3f09d10b451b3": "Trådens miljö är inte tillgänglig.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " länkad"], "other": [["count"], " länkade"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " länkad"],
+        "other": [["count"], " länkade"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " öppen"], "other": [["count"], " öppna"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " öppen"],
+        "other": [["count"], " öppna"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Bevakar: agenten vaknar när kontrollerna är klara, någon kommenterar eller grenen får konflikter",
   "15a560968264b0ed": "Öppna",
@@ -15709,6 +15772,8 @@
   "f127c8501fcc93c3": "t.ex. Jobb",
   "92dc35c84197a455": "Accentfärg",
   "a32bedfa7112003e": "Valfri markering som visas i väljaren.",
+  "b647f53a6b1b9128": "Icon",
+  "a58b673681076ec4": "Optional image shown beside this provider in pickers and threads.",
   "a48b34d1adb829b6": "Lägger till...",
   "2d83ef9a9653d5cc": "Logga in på Codex",
   "90678cefd1e1704a": "Fortsätt till inloggning",
@@ -15940,7 +16005,16 @@
   "e05df18a60c4310e": "Delad policy",
   "1a242d5421628927": "Styr om bakgrundsarbete får köras efter att ett prenumererat intervall har utlösts.",
   "77fdf9a4e5c0285d": "Uppdatera status för fjärrgrenar i bakgrunden.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "sekund", "other": "sekunder" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "sekund",
+        "other": "sekunder"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervall för leverantörshälsa",
   "bae66b38e31db722": "Uppdatera leverantörernas tillgänglighet, versioner och autentiseringsstatus. Uppdateringar av modellkatalogen följer leverantörens uppdateringskontroller.",
   "4105164e21ea3baf": "Strömövervakning av värd",
@@ -18010,6 +18084,19 @@
   "87a02e918f260b79": "Kunde inte öppna leverantörslänken.",
   "1dc7d71048455fa8": "Kunde inte läsa in inloggningsterminalen. Avbryt och försök logga in igen.",
   "1ee0928d28ec4af2": "Leverantörens inloggningsterminal",
+  "2e689d97edc320a8": "Enter an http(s) image URL.",
+  "f3b9036a637776e1": "Choose a PNG, JPEG, WebP, or GIF image.",
+  "ea822866e6ff00da": "Choose an image smaller than 5 MB.",
+  "b9357bcd70e54159": "That image could not be used.",
+  "b458da37774dd983": "Image URL",
+  "64812016f14d4400": ["Image URL for ", ["provider"]],
+  "6612b103155b4a72": ["Change icon for ", ["provider"]],
+  "07b0d4134e908c54": ["Add icon for ", ["provider"]],
+  "a8c5daf926540ad0": "PNG, JPEG, WebP, or GIF. Larger images are resized to 96 px.",
+  "3b94d2f786e8ad58": "Upload image",
+  "49dbf95266bb5240": "Image URL",
+  "e321d312eb7386a8": "Apply",
+  "3bfa8a0efa9e0d04": "Clear icon",
   "0ad343123a7c449b": "Urklipps-API:t är inte tillgängligt vid kopiering av inloggningslänken för leverantören.",
   "536600a490636d3b": "Kunde inte kopiera inloggningslänken för leverantören till urklipp.",
   "8b7fa7359bc5eed1": "Startar inloggning…",
@@ -21367,6 +21454,14 @@
   "2fbd421139ce3c29": "Gå tillbaka",
   "c4828c33d09ed09c": "Gå framåt",
   "18600b36873c0a35": "T3 Code start",
+  "7e89e1acc52e5ba7": "Refresh credits",
+  "ec862d197fafa23c": "Credits",
+  "d817e1150bd781f2": "Not signed in",
+  "e8521ec8089b97b7": "Not supported on this platform",
+  "e69af70ec1d47e08": "Could not read credentials",
+  "32111e0efc4c768e": "Sign in again",
+  "f35104a2a6741af7": "Could not reach the credits service",
+  "2f05db04cf099059": "Used",
   "aba2fe3ecdb4e1ed": [
     [
       "count",
@@ -22190,6 +22285,11 @@
   "49c4cd88ca4d260a": "Ingen aktivitet i det här fönstret.",
   "0a492183a4c7bb3d": "Utan pris",
   "7853bd9e23f25bb6": "Totalt",
+  "90f97cd6f50f9fed": "Expires",
+  "b7917ea1be8ebe18": "Credits",
+  "9a3a57cc70870568": "Connect to a server to see credits.",
+  "2a4ade0d83071c98": "Loading credits…",
+  "63a3dc8226a19485": "No credits data yet.",
   "873ae13250e5bc5c": "Alla miljöer",
   "e051bdc6c63a0b4b": "Inga miljöer anslutna.",
   "b11af3f3da3d494e": "Summorna är ofullständiga medan valda miljöer genomsöks.",
@@ -23560,8 +23660,21 @@
   "a0a40e4f3b7652dd": ["Poster i ", ["label"]],
   "6bfbb7478e35f0f6": "ordlistan",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" via ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " via ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Det gick inte att infoga färdighetens instruktioner. Välj en fullständig, läsbar lokal färdighetsfil.",
   "c626556267b04869": "Dikteringen skickades inte. Spara nycklarna säkert eller ta bort dem från det ursprungliga utkastet och skicka igen.",
@@ -23585,11 +23698,21 @@
     " i inställningarna för versionshantering."
   ],
   "a21254b9f28477f8": [["label"], "-konto för ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Standard (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Standard (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Standard",
   "9074ac3bf0bf490a": [
     "Den här inloggningen är inte längre inloggad, så ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " använder standardkontot."
   ],
   "4e1b110c75783939": "Ta bort åsidosättning",

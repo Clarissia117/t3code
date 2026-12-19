@@ -1652,6 +1652,11 @@ export function createServerEnvironmentAtoms<R, E>(
       staleTimeMs: 60_000,
       refreshIntervalMs: 5 * 60_000,
     }),
+    credits: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:credits",
+      tag: WS_METHODS.serverGetCredits,
+      staleTimeMs: 30_000,
+    }),
     processDiagnostics: createEnvironmentRpcQueryAtomFamily(runtime, {
       label: "environment-data:server:process-diagnostics",
       tag: WS_METHODS.serverGetProcessDiagnostics,

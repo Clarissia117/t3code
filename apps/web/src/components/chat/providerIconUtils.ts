@@ -27,12 +27,42 @@ function stripLeadingQualifier(value: string, qualifier: string | null | undefin
   return value.replace(pattern, "").trim() || value;
 }
 
+export type ModelMultiplier =
+  | { readonly kind: "number"; readonly value: string; readonly label: string }
+  | { readonly kind: "free" };
+
+function parseModelNameMultiplier(rawName: string): {
+  readonly name: string;
+  readonly multiplier: ModelMultiplier | null;
+} {
+  const match = /(?:\s*[（(]\s*(?:×\s*([0-9]+(?:\.[0-9]+)?)|(免费))\s*[）)])\s*$/u.exec(rawName);
+  if (!match) {
+    return { name: rawName, multiplier: null };
+  }
+  const name = rawName.slice(0, match.index).trim();
+  if (!name) {
+    return { name: rawName, multiplier: null };
+  }
+  if (match[1] !== undefined) {
+    const value = match[1];
+    return { name, multiplier: { kind: "number", value, label: `×${value}` } };
+  }
+  return { name, multiplier: { kind: "free" } };
+}
+
+export function getDisplayModelInfo(
+  model: ModelEsque,
+  options?: { preferShortName?: boolean },
+): { readonly name: string; readonly multiplier: ModelMultiplier | null } {
+  const name = options?.preferShortName && model.shortName ? model.shortName : model.name;
+  return parseModelNameMultiplier(stripLeadingQualifier(name, model.subProvider));
+}
+
 export function getDisplayModelName(
   model: ModelEsque,
   options?: { preferShortName?: boolean },
 ): string {
-  const name = options?.preferShortName && model.shortName ? model.shortName : model.name;
-  return stripLeadingQualifier(name, model.subProvider);
+  return getDisplayModelInfo(model, options).name;
 }
 
 export function getTriggerDisplayModelName(

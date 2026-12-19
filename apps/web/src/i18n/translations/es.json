@@ -317,6 +317,28 @@
   "961568ec31c542e9": [["first"], " y ", ["second"]],
   "ece098da718ddc46": [["first"], " y ", ["last"]],
   "4a6cef2560bb9a7d": [["first"], ", ", ["rest"]],
+  "d36e0cf28500dcf8": "Reasoning Effort",
+  "0d4f666524866024": "Deep Thinking",
+  "47af200682d95f3d": "Thinking",
+  "9df526063d9439e9": "Effort",
+  "13e08f2e2f45dc4c": "None",
+  "e295a894d2358baf": "Off",
+  "7e657520719d0ad3": "Minimal",
+  "2e428a61d9a8d48b": "Low",
+  "e013e361c38a9916": "Medium",
+  "8c00d10de59501b4": "High",
+  "d277f1bb54cd06f8": "Extra High",
+  "4948f09be3472181": "Max",
+  "8f270c797709d338": "On (default)",
+  "f06cda31ff0a9ba8": "Default",
+  "6f3ec8bdf8830e06": "Choose reasoning effort level for this session",
+  "c025c117f8019e5c": "Use the model default effort",
+  "d90bea5ec32b7e26": "Briefest reasoning",
+  "c9fa540f1b1ef5e4": "Light reasoning",
+  "4dccd33d459c86b0": "Balanced reasoning",
+  "52a6c141b0a58ccc": "Deep reasoning",
+  "72c6cff38c07a0d9": "Very deep reasoning",
+  "72ff061520692b3b": "Maximum reasoning effort",
   "ecc6d3027eee509d": "Normal",
   "4d4fa2e9cff279f9": [["label"], " activado"],
   "c3ebf54d06929c29": [["label"], " desactivado"],
@@ -8402,7 +8424,11 @@
           [
             "term",
             "select",
-            { "cr": "solicitud de cambios", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "solicitud de cambios",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -8411,7 +8437,11 @@
           [
             "term",
             "select",
-            { "cr": "solicitudes de cambios", "mr": "merge requests", "other": "pull requests" }
+            {
+              "cr": "solicitudes de cambios",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
           ]
         ]
       }
@@ -10179,6 +10209,8 @@
   "9c02cb24883723b8": "Nuevo",
   "6be60e9733a1cef6": "Quitar de favoritos",
   "3cd02de4e4cc8443": "Añadir a favoritos",
+  "c970b75f0bcade4d": "Model multiplier",
+  "8b55896cd9047cf2": "Free",
   "5c07d8f2e865bc06": "No disponible",
   "d0caab10e0d663f5": ["Modelo ", ["label"]],
   "fb5da2e7b41533ea": ["Configurar ", ["provider"]],
@@ -13629,7 +13661,17 @@
   "ec4bf0bce12d6b9c": "Vinculando...",
   "3e42814d5a07cf27": "Vincular",
   "2fa87a620c5db1e0": "Vincular pull request",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " quiere fusionar en ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " quiere fusionar en ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "No se pudo guardar el acceso de los mantenedores",
   "0132728080519974": [
     "No se pudo copiar el enlace de la ",
@@ -15286,7 +15328,14 @@
   "90084d8fffa782d8": "Vinculada por ti",
   "d7ed527e069220cf": "Creada desde este hilo",
   "8f6d43742110dd63": "Vinculada por el agente",
-  "a3d03da7c8b9912e": ["vinculada", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "vinculada",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Encontrada en la pila",
   "edd5611a96a67013": "Descartada",
   "3d6039f3e56f6448": "Esperando el estado del host",
@@ -15319,10 +15368,24 @@
   "5f029a6440de2840": "Elementos vinculados no disponibles",
   "f4c3f09d10b451b3": "El entorno del hilo no está disponible.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " vinculada"], "other": [["count"], " vinculadas"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " vinculada"],
+        "other": [["count"], " vinculadas"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " abierta"], "other": [["count"], " abiertas"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " abierta"],
+        "other": [["count"], " abiertas"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Siguiendo: el agente se activa cuando terminan las comprobaciones, alguien comenta o la rama tiene conflictos",
   "15a560968264b0ed": "Abrir",
@@ -15784,6 +15847,8 @@
   "f127c8501fcc93c3": "p. ej., Trabajo",
   "92dc35c84197a455": "Color de acento",
   "a32bedfa7112003e": "Marcador opcional que se muestra en el selector.",
+  "b647f53a6b1b9128": "Icon",
+  "a58b673681076ec4": "Optional image shown beside this provider in pickers and threads.",
   "a48b34d1adb829b6": "Añadiendo...",
   "2d83ef9a9653d5cc": "Iniciar sesión en Codex",
   "90678cefd1e1704a": "Continuar al inicio de sesión",
@@ -16015,7 +16080,16 @@
   "e05df18a60c4310e": "Política compartida",
   "1a242d5421628927": "Controla si el trabajo en segundo plano puede ejecutarse cuando vence un intervalo suscrito.",
   "77fdf9a4e5c0285d": "Actualiza en segundo plano el estado de las ramas remotas.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "segundo", "other": "segundos" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "segundo",
+        "other": "segundos"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervalo de estado de los proveedores",
   "bae66b38e31db722": "Actualiza la disponibilidad, las versiones y el estado de autenticación de los proveedores. Las actualizaciones del catálogo de modelos siguen a las comprobaciones de actualización de proveedores.",
   "4105164e21ea3baf": "Monitor de energía del host",
@@ -18110,6 +18184,19 @@
   "87a02e918f260b79": "No se pudo abrir el enlace del proveedor.",
   "1dc7d71048455fa8": "No se pudo cargar la terminal de inicio de sesión. Cancela y vuelve a intentar iniciar sesión.",
   "1ee0928d28ec4af2": "Terminal de inicio de sesión del proveedor",
+  "2e689d97edc320a8": "Enter an http(s) image URL.",
+  "f3b9036a637776e1": "Choose a PNG, JPEG, WebP, or GIF image.",
+  "ea822866e6ff00da": "Choose an image smaller than 5 MB.",
+  "b9357bcd70e54159": "That image could not be used.",
+  "b458da37774dd983": "Image URL",
+  "64812016f14d4400": ["Image URL for ", ["provider"]],
+  "6612b103155b4a72": ["Change icon for ", ["provider"]],
+  "07b0d4134e908c54": ["Add icon for ", ["provider"]],
+  "a8c5daf926540ad0": "PNG, JPEG, WebP, or GIF. Larger images are resized to 96 px.",
+  "3b94d2f786e8ad58": "Upload image",
+  "49dbf95266bb5240": "Image URL",
+  "e321d312eb7386a8": "Apply",
+  "3bfa8a0efa9e0d04": "Clear icon",
   "0ad343123a7c449b": "La API del portapapeles no está disponible al copiar el enlace de inicio de sesión del proveedor.",
   "536600a490636d3b": "No se pudo copiar el enlace de inicio de sesión del proveedor al portapapeles.",
   "8b7fa7359bc5eed1": "Iniciando sesión…",
@@ -21474,6 +21561,14 @@
   "2fbd421139ce3c29": "Atrás",
   "c4828c33d09ed09c": "Adelante",
   "18600b36873c0a35": "Inicio de T3 Code",
+  "7e89e1acc52e5ba7": "Refresh credits",
+  "ec862d197fafa23c": "Credits",
+  "d817e1150bd781f2": "Not signed in",
+  "e8521ec8089b97b7": "Not supported on this platform",
+  "e69af70ec1d47e08": "Could not read credentials",
+  "32111e0efc4c768e": "Sign in again",
+  "f35104a2a6741af7": "Could not reach the credits service",
+  "2f05db04cf099059": "Used",
   "aba2fe3ecdb4e1ed": [
     [
       "count",
@@ -22334,6 +22429,11 @@
   "49c4cd88ca4d260a": "No hay actividad en esta ventana.",
   "0a492183a4c7bb3d": "Sin precio",
   "7853bd9e23f25bb6": "Total",
+  "90f97cd6f50f9fed": "Expires",
+  "b7917ea1be8ebe18": "Credits",
+  "9a3a57cc70870568": "Connect to a server to see credits.",
+  "2a4ade0d83071c98": "Loading credits…",
+  "63a3dc8226a19485": "No credits data yet.",
   "873ae13250e5bc5c": "Todos los entornos",
   "e051bdc6c63a0b4b": "No hay entornos conectados.",
   "b11af3f3da3d494e": "Los totales son parciales mientras se escanean los entornos seleccionados.",
@@ -23727,8 +23827,21 @@
   "a0a40e4f3b7652dd": ["Entradas del ", ["label"]],
   "6bfbb7478e35f0f6": "diccionario",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" a través de ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " a través de ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "No se pudieron insertar las instrucciones de la habilidad. Elige un archivo de habilidad local completo y legible.",
   "c626556267b04869": "No se envió el dictado. Guarda de forma segura o elimina las claves del borrador original y vuelve a enviarlo.",
@@ -23752,11 +23865,21 @@
     " en la configuración de Control de versiones."
   ],
   "a21254b9f28477f8": ["Cuenta de ", ["label"], " para ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Predeterminada (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Predeterminada (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Predeterminada",
   "9074ac3bf0bf490a": [
     "Este inicio de sesión ya no está activo, así que ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " usa la cuenta predeterminada."
   ],
   "4e1b110c75783939": "Quitar anulación",

@@ -258,6 +258,7 @@ function SubagentAvatar({
   displayName,
   iconUrl,
   accentColor,
+  customIcon,
   showBadge,
   anyInstanceBadge,
   status,
@@ -267,6 +268,7 @@ function SubagentAvatar({
   displayName?: string | undefined;
   iconUrl?: string | undefined;
   accentColor?: string | undefined;
+  customIcon?: string | undefined;
   showBadge: boolean;
   anyInstanceBadge: boolean;
   status?: OrchestrationV2TurnItem["status"] | undefined;
@@ -289,6 +291,7 @@ function SubagentAvatar({
           driverKind={driver}
           displayName={displayName ?? driver}
           accentColor={accentColor}
+          customIcon={customIcon}
           acpRegistryIconUrl={iconUrl}
           showBadge={showBadge}
           badgePlacement={plain ? "inline" : "corner"}
@@ -350,6 +353,11 @@ export function EnvironmentSubagentAvatar({
     (providers) =>
       entries(providers).find((entry) => entry.instanceId === providerInstanceId)?.accentColor,
   );
+  const customIcon = useAtomValue(
+    providersAtom,
+    (providers) =>
+      entries(providers).find((entry) => entry.instanceId === providerInstanceId)?.customIcon,
+  );
   const showBadge = useAtomValue(providersAtom, (providers) => {
     const all = entries(providers);
     const entry = all.find((candidate) => candidate.instanceId === providerInstanceId);
@@ -370,6 +378,7 @@ export function EnvironmentSubagentAvatar({
       displayName={displayName}
       iconUrl={iconUrl}
       accentColor={accentColor}
+      customIcon={customIcon}
       showBadge={showBadge}
       anyInstanceBadge={anyInstanceBadge}
     />
@@ -904,6 +913,7 @@ function HandoffEndpoint(props: {
             driverKind={entry?.driverKind ?? ProviderDriverKind.make(props.instanceId)}
             displayName={entry?.displayName ?? props.instanceId}
             accentColor={entry?.accentColor}
+            customIcon={entry?.customIcon}
             acpRegistryAgentId={entry?.acpRegistryAgentId}
             acpRegistryIconUrl={entry?.acpRegistryIconUrl}
             showBadge={showBadge}

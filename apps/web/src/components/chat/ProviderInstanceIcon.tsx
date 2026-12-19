@@ -1,4 +1,4 @@
-import { type CSSProperties, memo } from "react";
+import { type CSSProperties, memo, useState } from "react";
 
 import {
   normalizeProviderAccentColor,
@@ -20,6 +20,7 @@ import {
 } from "../Icons";
 
 import { cn } from "~/lib/utils";
+import { normalizeProviderCustomIcon } from "~/providerCustomIcon";
 import { providerClients } from "../settings/providerDriverMeta";
 import { ProviderPackageIcon } from "./ProviderPackageIcon";
 import {
@@ -92,6 +93,7 @@ export const ProviderInstanceIcon = memo(function ProviderInstanceIcon(props: {
   driverKind: ProviderDriverKind;
   displayName: string;
   accentColor?: string | undefined;
+  customIcon?: string | undefined;
   acpRegistryAgentId?: string | undefined;
   acpRegistryIconUrl?: string | undefined;
   showBadge?: boolean;
@@ -109,8 +111,11 @@ export const ProviderInstanceIcon = memo(function ProviderInstanceIcon(props: {
   badgeClassName?: string;
   indicatorBackground?: string;
 }) {
+  const [failedCustomIcon, setFailedCustomIcon] = useState<string | null>(null);
   const Icon = PROVIDER_ICON_BY_PROVIDER[props.driverKind] ?? null;
   const packageIcon = providerClients.get(props.driverKind)?.icon;
+  const customIconUrl = normalizeProviderCustomIcon(props.customIcon);
+  const showCustomIcon = customIconUrl !== undefined && failedCustomIcon !== customIconUrl;
   const indicatorBackground = props.indicatorBackground ?? "var(--card)";
   const accentColor = normalizeProviderAccentColor(props.accentColor);
   const accentStyle = accentColor
@@ -184,7 +189,16 @@ export const ProviderInstanceIcon = memo(function ProviderInstanceIcon(props: {
       style={accentStyle}
       data-provider-accent-color={accentColor}
     >
-      {isAcpRegistry ? (
+      {showCustomIcon ? (
+        <img
+          src={customIconUrl}
+          alt=""
+          aria-hidden
+          draggable={false}
+          className={cn("size-5 shrink-0 rounded-sm object-contain", iconClassName)}
+          onError={() => setFailedCustomIcon(customIconUrl)}
+        />
+      ) : isAcpRegistry ? (
         <AcpRegistryAgentIcon
           className={cn("size-5 rounded-none bg-transparent", iconClassName)}
           fallbackClassName="size-full"

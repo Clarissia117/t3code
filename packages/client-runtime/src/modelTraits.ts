@@ -27,6 +27,123 @@ export function isReasoningSelect(
   return descriptor.type === "select" && isReasoningControl(descriptor);
 }
 
+function normalizeReasoningText(value: string): string {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_-]+/g, " ");
+}
+
+export function localizeReasoningControlLabel(
+  descriptor: Pick<ProviderOptionDescriptor, "id" | "label">,
+  resolve: M = mSource,
+): string {
+  switch (normalizeReasoningText(descriptor.label)) {
+    case "reasoning effort":
+    case "reasoning":
+      return resolve(msg({ context: "reasoning option header" })`Reasoning Effort`);
+    case "deep thinking":
+      return resolve(msg({ context: "reasoning option header" })`Deep Thinking`);
+    case "thinking":
+      return resolve(msg({ context: "reasoning option header" })`Thinking`);
+    case "effort":
+      return resolve(msg({ context: "reasoning option header" })`Effort`);
+    default:
+      return descriptor.label;
+  }
+}
+
+export function localizeReasoningOptionLabel(
+  id: string | null | undefined,
+  label: string | null | undefined,
+  resolve: M = mSource,
+): string | undefined {
+  const keys = [id, label]
+    .filter((value): value is string => typeof value === "string" && value.trim().length > 0)
+    .map(normalizeReasoningText);
+  for (const key of keys) {
+    switch (key) {
+      case "none":
+        return resolve(msg({ context: "reasoning effort level" })`None`);
+      case "off":
+        return resolve(msg({ context: "reasoning effort level" })`Off`);
+      case "minimal":
+      case "min":
+        return resolve(msg({ context: "reasoning effort level" })`Minimal`);
+      case "low":
+        return resolve(msg({ context: "reasoning effort level" })`Low`);
+      case "medium":
+      case "mid":
+        return resolve(msg({ context: "reasoning effort level" })`Medium`);
+      case "high":
+        return resolve(msg({ context: "reasoning effort level" })`High`);
+      case "xhigh":
+      case "x high":
+      case "extra high":
+      case "very high":
+        return resolve(msg({ context: "reasoning effort level" })`Extra High`);
+      case "max":
+      case "maximum":
+        return resolve(msg({ context: "reasoning effort level" })`Max`);
+      case "enabled":
+      case "on":
+      case "on default":
+      case "on (default)":
+        return resolve(msg({ context: "reasoning effort level" })`On (default)`);
+      case "default":
+        return resolve(msg({ context: "reasoning effort level" })`Default`);
+    }
+  }
+  return label ?? undefined;
+}
+
+function localizeReasoningDescription(
+  description: string | undefined,
+  resolve: M = mSource,
+): string | undefined {
+  if (!description) return description;
+  switch (normalizeReasoningText(description)) {
+    case "choose reasoning effort level for this session":
+      return resolve(
+        msg({
+          context: "reasoning option description",
+        })`Choose reasoning effort level for this session`,
+      );
+    case "use the model default effort":
+      return resolve(
+        msg({ context: "reasoning option description" })`Use the model default effort`,
+      );
+    case "briefest reasoning":
+      return resolve(msg({ context: "reasoning option description" })`Briefest reasoning`);
+    case "light reasoning":
+      return resolve(msg({ context: "reasoning option description" })`Light reasoning`);
+    case "balanced reasoning":
+      return resolve(msg({ context: "reasoning option description" })`Balanced reasoning`);
+    case "deep reasoning":
+      return resolve(msg({ context: "reasoning option description" })`Deep reasoning`);
+    case "very deep reasoning":
+      return resolve(msg({ context: "reasoning option description" })`Very deep reasoning`);
+    case "maximum reasoning effort":
+      return resolve(msg({ context: "reasoning option description" })`Maximum reasoning effort`);
+    default:
+      return description;
+  }
+}
+
+export function localizeReasoningOption(
+  descriptor: ProviderOptionDescriptor,
+  option: ProviderOptionChoice,
+  resolve: M = mSource,
+): { readonly label: string; readonly description: string | undefined } {
+  if (!isReasoningControl(descriptor)) {
+    return { label: option.label, description: option.description };
+  }
+  return {
+    label: localizeReasoningOptionLabel(option.id, option.label, resolve) ?? option.label,
+    description: localizeReasoningDescription(option.description, resolve),
+  };
+}
+
 export function replaceDescriptorCurrentValue(
   descriptors: ReadonlyArray<ProviderOptionDescriptor>,
   descriptorId: string,
@@ -158,18 +275,37 @@ export function buildTraitsTriggerDisplay(
         continue;
       }
     }
-    const label =
+    const controlLabel = isReasoningControl(descriptor)
+      ? localizeReasoningControlLabel(descriptor, resolve)
+      : descriptor.label;
+    const rawLabel =
       input.ultrathinkPromptControlled && descriptor.id === input.primarySelectDescriptorId
         ? "Ultrathink"
         : descriptor.type === "boolean"
           ? descriptor.currentValue === true
-            ? resolve(msg`${{ label: descriptor.label }} On`)
-            : resolve(msg`${{ label: descriptor.label }} Off`)
+            ? resolve(msg`${{ label: controlLabel }} On`)
+            : resolve(msg`${{ label: controlLabel }} Off`)
           : (getProviderOptionCurrentLabel(
               descriptor,
               input.modelSelection,
               input.reportedModelSelection,
-            ) ?? (descriptor.id === "thinking" ? descriptor.label : null));
+            ) ?? (descriptor.id === "thinking" ? controlLabel : null));
+    const rawReasoningValue =
+      descriptor.type === "select"
+        ? getProviderOptionCurrentValue(
+            descriptor,
+            input.modelSelection,
+            input.reportedModelSelection,
+          )
+        : undefined;
+    const label =
+      typeof rawLabel === "string" && isReasoningControl(descriptor)
+        ? (localizeReasoningOptionLabel(
+            typeof rawReasoningValue === "string" ? rawReasoningValue : undefined,
+            rawLabel,
+            resolve,
+          ) ?? rawLabel)
+        : rawLabel;
     if (typeof label === "string" && label.length > 0) {
       if (reasoningLabelIndex === -1 && isReasoningSelect(descriptor)) {
         reasoningLabelIndex = labels.length;

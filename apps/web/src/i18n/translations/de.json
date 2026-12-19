@@ -325,6 +325,28 @@
   "961568ec31c542e9": [["first"], " und ", ["second"]],
   "ece098da718ddc46": [["first"], " und ", ["last"]],
   "4a6cef2560bb9a7d": [["first"], ", ", ["rest"]],
+  "d36e0cf28500dcf8": "Reasoning Effort",
+  "0d4f666524866024": "Deep Thinking",
+  "47af200682d95f3d": "Thinking",
+  "9df526063d9439e9": "Effort",
+  "13e08f2e2f45dc4c": "None",
+  "e295a894d2358baf": "Off",
+  "7e657520719d0ad3": "Minimal",
+  "2e428a61d9a8d48b": "Low",
+  "e013e361c38a9916": "Medium",
+  "8c00d10de59501b4": "High",
+  "d277f1bb54cd06f8": "Extra High",
+  "4948f09be3472181": "Max",
+  "8f270c797709d338": "On (default)",
+  "f06cda31ff0a9ba8": "Default",
+  "6f3ec8bdf8830e06": "Choose reasoning effort level for this session",
+  "c025c117f8019e5c": "Use the model default effort",
+  "d90bea5ec32b7e26": "Briefest reasoning",
+  "c9fa540f1b1ef5e4": "Light reasoning",
+  "4dccd33d459c86b0": "Balanced reasoning",
+  "52a6c141b0a58ccc": "Deep reasoning",
+  "72c6cff38c07a0d9": "Very deep reasoning",
+  "72ff061520692b3b": "Maximum reasoning effort",
   "ecc6d3027eee509d": "Normal",
   "4d4fa2e9cff279f9": [["label"], " an"],
   "c3ebf54d06929c29": [["label"], " aus"],
@@ -10280,6 +10302,8 @@
   "9c02cb24883723b8": "Neu",
   "6be60e9733a1cef6": "Aus Favoriten entfernen",
   "3cd02de4e4cc8443": "Zu Favoriten hinzufügen",
+  "c970b75f0bcade4d": "Model multiplier",
+  "8b55896cd9047cf2": "Free",
   "5c07d8f2e865bc06": "Nicht verfügbar",
   "d0caab10e0d663f5": ["Modell ", ["label"]],
   "fb5da2e7b41533ea": [["provider"], " einrichten"],
@@ -13778,7 +13802,17 @@
   "ec4bf0bce12d6b9c": "Wird verknüpft...",
   "3e42814d5a07cf27": "Verknüpfen",
   "2fa87a620c5db1e0": "Pull Request verknüpfen",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " möchte mergen in ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " möchte mergen in ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Maintainer-Zugriff konnte nicht gespeichert werden",
   "0132728080519974": [
     [
@@ -15357,7 +15391,14 @@
   "90084d8fffa782d8": "Von dir verknüpft",
   "d7ed527e069220cf": "Aus diesem Thread erstellt",
   "8f6d43742110dd63": "Vom Agenten verknüpft",
-  "a3d03da7c8b9912e": ["verknüpft", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "verknüpft",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Im Stack gefunden",
   "edd5611a96a67013": "Verworfen",
   "3d6039f3e56f6448": "Warte auf Status des Hosts",
@@ -15386,10 +15427,24 @@
   "5f029a6440de2840": "Verknüpfte Elemente nicht verfügbar",
   "f4c3f09d10b451b3": "Die Umgebung des Threads ist nicht verfügbar.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " verknüpft"], "other": [["count"], " verknüpft"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " verknüpft"],
+        "other": [["count"], " verknüpft"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " offen"], "other": [["count"], " offen"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " offen"],
+        "other": [["count"], " offen"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Beobachtet: Der Agent wird geweckt, wenn Checks fertig sind, jemand kommentiert oder der Branch Konflikte hat",
   "15a560968264b0ed": "Öffnen",
@@ -15854,6 +15909,8 @@
   "f127c8501fcc93c3": "z. B. Arbeit",
   "92dc35c84197a455": "Akzentfarbe",
   "a32bedfa7112003e": "Optionale Markierung, die in der Auswahl angezeigt wird.",
+  "b647f53a6b1b9128": "Icon",
+  "a58b673681076ec4": "Optional image shown beside this provider in pickers and threads.",
   "a48b34d1adb829b6": "Wird hinzugefügt...",
   "2d83ef9a9653d5cc": "Bei Codex anmelden",
   "90678cefd1e1704a": "Weiter zur Anmeldung",
@@ -16089,7 +16146,16 @@
   "e05df18a60c4310e": "Gemeinsame Richtlinie",
   "1a242d5421628927": "Steuert, ob Hintergrundarbeit laufen darf, nachdem ein abonniertes Intervall ausgelöst wurde.",
   "77fdf9a4e5c0285d": "Status der Remote-Branches im Hintergrund aktualisieren.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "Sekunde", "other": "Sekunden" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "Sekunde",
+        "other": "Sekunden"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervall für Anbieterzustand",
   "bae66b38e31db722": "Verfügbarkeit, Versionen und Anmeldestatus der Anbieter aktualisieren. Aktualisierungen des Modellkatalogs folgen den Update-Prüfungen der Anbieter.",
   "4105164e21ea3baf": "Energiemonitor des Hosts",
@@ -18202,6 +18268,19 @@
   "87a02e918f260b79": "Der Anbieter-Link konnte nicht geöffnet werden.",
   "1dc7d71048455fa8": "Das Anmeldeterminal konnte nicht geladen werden. Brich ab und versuche die Anmeldung erneut.",
   "1ee0928d28ec4af2": "Anmeldeterminal des Anbieters",
+  "2e689d97edc320a8": "Enter an http(s) image URL.",
+  "f3b9036a637776e1": "Choose a PNG, JPEG, WebP, or GIF image.",
+  "ea822866e6ff00da": "Choose an image smaller than 5 MB.",
+  "b9357bcd70e54159": "That image could not be used.",
+  "b458da37774dd983": "Image URL",
+  "64812016f14d4400": ["Image URL for ", ["provider"]],
+  "6612b103155b4a72": ["Change icon for ", ["provider"]],
+  "07b0d4134e908c54": ["Add icon for ", ["provider"]],
+  "a8c5daf926540ad0": "PNG, JPEG, WebP, or GIF. Larger images are resized to 96 px.",
+  "3b94d2f786e8ad58": "Upload image",
+  "49dbf95266bb5240": "Image URL",
+  "e321d312eb7386a8": "Apply",
+  "3bfa8a0efa9e0d04": "Clear icon",
   "0ad343123a7c449b": "Die Zwischenablage-API ist beim Kopieren des Anmeldelinks des Anbieters nicht verfügbar.",
   "536600a490636d3b": "Der Anmeldelink des Anbieters konnte nicht in die Zwischenablage kopiert werden.",
   "8b7fa7359bc5eed1": "Anmeldung wird gestartet…",
@@ -21567,6 +21646,14 @@
   "2fbd421139ce3c29": "Zurück",
   "c4828c33d09ed09c": "Vorwärts",
   "18600b36873c0a35": "T3-Code-Startseite",
+  "7e89e1acc52e5ba7": "Refresh credits",
+  "ec862d197fafa23c": "Credits",
+  "d817e1150bd781f2": "Not signed in",
+  "e8521ec8089b97b7": "Not supported on this platform",
+  "e69af70ec1d47e08": "Could not read credentials",
+  "32111e0efc4c768e": "Sign in again",
+  "f35104a2a6741af7": "Could not reach the credits service",
+  "2f05db04cf099059": "Used",
   "aba2fe3ecdb4e1ed": [
     [
       "count",
@@ -22427,6 +22514,11 @@
   "49c4cd88ca4d260a": "Keine Aktivität in diesem Zeitraum.",
   "0a492183a4c7bb3d": "Ohne Preis",
   "7853bd9e23f25bb6": "Gesamt",
+  "90f97cd6f50f9fed": "Expires",
+  "b7917ea1be8ebe18": "Credits",
+  "9a3a57cc70870568": "Connect to a server to see credits.",
+  "2a4ade0d83071c98": "Loading credits…",
+  "63a3dc8226a19485": "No credits data yet.",
   "873ae13250e5bc5c": "Alle Umgebungen",
   "e051bdc6c63a0b4b": "Keine Umgebungen verbunden.",
   "b11af3f3da3d494e": "Die Summen sind unvollständig, während ausgewählte Umgebungen scannen.",
@@ -23798,8 +23890,21 @@
   "a0a40e4f3b7652dd": [["label"], ": Einträge"],
   "6bfbb7478e35f0f6": "Wörterbuch",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" über ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " über ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Die Skill-Anweisungen konnten nicht eingefügt werden. Wähle eine vollständige, lesbare lokale Skill-Datei.",
   "c626556267b04869": "Das Diktat wurde nicht gesendet. Sichere oder entferne die Schlüssel im ursprünglichen Entwurf und sende ihn erneut.",
@@ -23823,11 +23928,21 @@
     " in den Versionskontrolle-Einstellungen."
   ],
   "a21254b9f28477f8": [["label"], " Konto für ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Standard (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Standard (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Standard",
   "9074ac3bf0bf490a": [
     "Diese Anmeldung ist nicht mehr angemeldet, daher verwendet ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " das Standardkonto."
   ],
   "4e1b110c75783939": "Überschreibung entfernen",

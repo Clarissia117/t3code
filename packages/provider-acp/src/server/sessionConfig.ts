@@ -105,6 +105,60 @@ export function flattenSelectChoices(
   return options.flatMap((candidate) => ("value" in candidate ? [candidate] : candidate.options));
 }
 
+function thoughtLevelRank(value: string, name: string): number {
+  const keys = [value, name].map((part) =>
+    part
+      .trim()
+      .toLowerCase()
+      .replace(/[\s_-]+/g, " "),
+  );
+  for (const key of keys) {
+    switch (key) {
+      case "none":
+      case "off":
+        return 0;
+      case "minimal":
+      case "min":
+        return 1;
+      case "low":
+        return 2;
+      case "medium":
+      case "mid":
+        return 3;
+      case "high":
+        return 4;
+      case "xhigh":
+      case "x high":
+      case "extra high":
+      case "very high":
+        return 5;
+      case "max":
+      case "maximum":
+        return 6;
+      case "enabled":
+      case "on":
+      case "on default":
+      case "default":
+        return 100;
+    }
+  }
+  return 50;
+}
+
+// Effort pickers read top-to-bottom, so ACP agents' arbitrary order is normalized low to high.
+function sortThoughtLevelChoices(
+  candidates: ReadonlyArray<EffectAcpSchema.SessionConfigSelectOption>,
+): ReadonlyArray<EffectAcpSchema.SessionConfigSelectOption> {
+  return candidates
+    .map((candidate, index) => ({
+      candidate,
+      index,
+      rank: thoughtLevelRank(candidate.value, candidate.name),
+    }))
+    .toSorted((left, right) => left.rank - right.rank || left.index - right.index)
+    .map(({ candidate }) => candidate);
+}
+
 function selectChoices(
   candidates: ReadonlyArray<{
     readonly value: string;
@@ -188,13 +242,17 @@ export function acpProviderOptionDescriptors(input: {
     }
     const currentValue =
       option.currentValue === undefined ? undefined : acpChoiceId(option.currentValue);
-    const choices = selectChoices(flattenSelectChoices(option.options), currentValue);
+    const isThoughtLevel = isAcpThoughtLevelOption(option);
+    const rawChoices = flattenSelectChoices(option.options);
+    const choices = selectChoices(
+      isThoughtLevel ? sortThoughtLevelChoices(rawChoices) : rawChoices,
+      currentValue,
+    );
     if (choices.length === 0) {
       seen.delete(id);
       continue;
     }
     if (option.category === "mode") hasModeCategory = true;
-    const isThoughtLevel = isAcpThoughtLevelOption(option);
     if (isThoughtLevel) {
       mirroredModeChoiceSets.push(new Set(cappedChoiceIds(choices)));
     }

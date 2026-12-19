@@ -211,6 +211,7 @@ export function ThreadDetailsUsage({
                   <ProviderInstanceIcon
                     driverKind={driver}
                     displayName={label}
+                    customIcon={provider?.driver === driver ? provider.customIcon : undefined}
                     iconClassName="size-4"
                   />
                 ) : null}

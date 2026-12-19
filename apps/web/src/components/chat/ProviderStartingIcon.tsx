@@ -14,6 +14,8 @@ import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
 
 interface ProviderStartingPresentation {
   readonly displayName: string;
+  readonly accentColor: string | undefined;
+  readonly customIcon: string | undefined;
   readonly acpRegistryAgentId: string | undefined;
   readonly acpRegistryIconUrl: string | undefined;
 }
@@ -32,12 +34,16 @@ const providerStartingPresentationAtom = Atom.family((key: string) =>
     if (!entry) return null;
     const next = {
       displayName: entry.displayName,
+      accentColor: entry.accentColor,
+      customIcon: entry.customIcon,
       acpRegistryAgentId: entry.acpRegistryAgentId,
       acpRegistryIconUrl: entry.acpRegistryIconUrl,
     };
     const previous = Option.getOrNull(get.self<ProviderStartingPresentation | null>());
     return previous &&
       previous.displayName === next.displayName &&
+      previous.accentColor === next.accentColor &&
+      previous.customIcon === next.customIcon &&
       previous.acpRegistryAgentId === next.acpRegistryAgentId &&
       previous.acpRegistryIconUrl === next.acpRegistryIconUrl
       ? previous
@@ -58,6 +64,8 @@ export function ProviderStartingIcon(props: {
     <ProviderInstanceIcon
       driverKind={props.driver}
       displayName={presentation?.displayName ?? PROVIDER_DISPLAY_NAMES[props.driver] ?? ""}
+      accentColor={presentation?.accentColor}
+      customIcon={presentation?.customIcon}
       acpRegistryAgentId={presentation?.acpRegistryAgentId}
       acpRegistryIconUrl={presentation?.acpRegistryIconUrl}
       className="z-auto"

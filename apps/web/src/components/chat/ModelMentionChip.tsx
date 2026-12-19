@@ -16,6 +16,7 @@ interface ModelMentionPresentation {
   readonly providerLabel: string;
   readonly driverKind: ProviderDriverKind;
   readonly providerDisplayName: string;
+  readonly providerCustomIcon: string | undefined;
   readonly acpRegistryAgentId: string | undefined;
   readonly acpRegistryIconUrl: string | undefined;
 }
@@ -26,6 +27,7 @@ function presentationsEqual(left: ModelMentionPresentation, right: ModelMentionP
     left.providerLabel === right.providerLabel &&
     left.driverKind === right.driverKind &&
     left.providerDisplayName === right.providerDisplayName &&
+    left.providerCustomIcon === right.providerCustomIcon &&
     left.acpRegistryAgentId === right.acpRegistryAgentId &&
     left.acpRegistryIconUrl === right.acpRegistryIconUrl
   );
@@ -50,6 +52,7 @@ const modelMentionPresentationAtom = Atom.family((key: string) =>
       providerLabel: option.subProvider ?? entry.displayName,
       driverKind: entry.driverKind,
       providerDisplayName: entry.displayName,
+      providerCustomIcon: entry.customIcon,
       acpRegistryAgentId: entry.acpRegistryAgentId,
       acpRegistryIconUrl: entry.acpRegistryIconUrl,
     };
@@ -107,6 +110,7 @@ export function ModelMentionChip(props: {
         <ProviderInstanceIcon
           driverKind={presentation.driverKind}
           displayName={presentation.providerDisplayName}
+          customIcon={presentation.providerCustomIcon}
           acpRegistryAgentId={presentation.acpRegistryAgentId}
           acpRegistryIconUrl={presentation.acpRegistryIconUrl}
           className="z-auto"

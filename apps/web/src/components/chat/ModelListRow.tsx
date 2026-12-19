@@ -2,7 +2,7 @@ import { type ProviderDriverKind, type ProviderInstanceId } from "@t3tools/contr
 import { T, useGT } from "gt-react";
 import { memo } from "react";
 import { CheckIcon, StarIcon } from "lucide-react";
-import { getDisplayModelName } from "./providerIconUtils";
+import { getDisplayModelInfo } from "./providerIconUtils";
 import { ComboboxItem } from "../ui/combobox";
 import { Button } from "../ui/button";
 import { Badge } from "../ui/badge";
@@ -21,6 +21,7 @@ export const ModelListRow = memo(function ModelListRow(props: {
   driverKind: ProviderDriverKind;
   providerDisplayName: string;
   providerAccentColor?: string | undefined;
+  providerCustomIcon?: string | undefined;
   acpRegistryAgentId?: string | undefined;
   acpRegistryIconUrl?: string | undefined;
   isFavorite: boolean;
@@ -42,6 +43,7 @@ export const ModelListRow = memo(function ModelListRow(props: {
     name: props.name,
     subProvider: props.subProvider,
   };
+  const { name: modelNameWithoutMultiplier, multiplier } = getDisplayModelInfo(model);
 
   const row = (
     <ComboboxItem
@@ -61,6 +63,7 @@ export const ModelListRow = memo(function ModelListRow(props: {
         driverKind={props.driverKind}
         displayName={props.providerDisplayName}
         accentColor={props.providerAccentColor}
+        customIcon={props.providerCustomIcon}
         acpRegistryAgentId={props.acpRegistryAgentId}
         acpRegistryIconUrl={props.acpRegistryIconUrl}
         showBadge={props.showInstanceBadge}
@@ -76,10 +79,10 @@ export const ModelListRow = memo(function ModelListRow(props: {
           // Names the row in full on hover only when it is cut off.
           onPointerEnter={(event) => {
             const name = event.currentTarget;
-            name.title = name.scrollWidth > name.clientWidth ? getDisplayModelName(model) : "";
+            name.title = name.scrollWidth > name.clientWidth ? modelNameWithoutMultiplier : "";
           }}
         >
-          {getDisplayModelName(model)}
+          {modelNameWithoutMultiplier}
           {/* The logo is decorative, so name the provider for screen readers. */}
           <span className="sr-only">, {props.providerDisplayName}</span>
         </div>
@@ -133,7 +136,16 @@ export const ModelListRow = memo(function ModelListRow(props: {
           label={props.isFavorite ? gt`Remove from favorites` : gt`Add to favorites`}
           align="center"
         />
-        {props.jumpLabel ? <Kbd>{props.jumpLabel}</Kbd> : null}
+        {multiplier ? (
+          <span
+            className="shrink-0 rounded border border-border/60 bg-muted/50 px-1 py-px text-3xs font-medium leading-none tabular-nums text-muted-foreground"
+            aria-label={gt`Model multiplier`}
+          >
+            {multiplier.kind === "free" ? gt`Free` : multiplier.label}
+          </span>
+        ) : props.jumpLabel ? (
+          <Kbd>{props.jumpLabel}</Kbd>
+        ) : null}
       </div>
     </ComboboxItem>
   );

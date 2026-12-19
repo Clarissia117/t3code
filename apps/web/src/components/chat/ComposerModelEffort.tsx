@@ -2,6 +2,9 @@ import {
   buildTraitsTriggerDisplay,
   getDescriptorStringValue,
   isReasoningControl,
+  localizeReasoningControlLabel,
+  localizeReasoningOption,
+  localizeReasoningOptionLabel,
   selectableProviderOptionChoices,
   serviceTierSpeed,
 } from "@t3tools/client-runtime/model-traits";
@@ -113,31 +116,49 @@ export function describeComposerEffort(
     columnControls(visibility.selectDescriptors, visibility.booleanDescriptors).effort
       ?.descriptor ?? null;
   const ultrathink = visibility.ultrathinkPromptControlled && reasoning === primary;
-  const glyph =
+  const reasoningValue =
     reasoning?.type === "select"
-      ? resolveEffortGlyph(
-          reasoning,
-          ultrathink
-            ? "ultrathink"
-            : getDescriptorStringValue(reasoning, modelSelection, traits.reportedModelSelection),
-        )
+      ? ultrathink
+        ? "ultrathink"
+        : getDescriptorStringValue(reasoning, modelSelection, traits.reportedModelSelection)
+      : null;
+  const glyph = reasoning?.type === "select" ? resolveEffortGlyph(reasoning, reasoningValue) : null;
+  const glyphText =
+    glyph && reasoning
+      ? (localizeReasoningOptionLabel(reasoningValue, glyph.special ?? glyph.label, resolve) ??
+        glyph.special ??
+        glyph.label)
       : null;
   // Workflow levels such as Ultracode always show their name; the setting names every level.
-  const word = glyph
-    ? (glyph.special ?? (effortDisplay === "label" ? glyph.label : null))
+  const rawWord = glyph
+    ? glyph.special
+      ? glyphText
+      : effortDisplay === "label"
+        ? glyphText
+        : null
     : !reasoning
       ? null
       : reasoning.type === "boolean"
         ? reasoning.currentValue === true
-          ? resolve(msg`${{ option: reasoning.label }} On`)
-          : resolve(msg`${{ option: reasoning.label }} Off`)
+          ? resolve(msg`${{ option: localizeReasoningControlLabel(reasoning, resolve) }} On`)
+          : resolve(msg`${{ option: localizeReasoningControlLabel(reasoning, resolve) }} Off`)
         : ultrathink
           ? "Ultrathink"
-          : (getProviderOptionCurrentLabel(
-              reasoning,
-              modelSelection,
-              traits.reportedModelSelection,
-            ) ?? (reasoning.id === "thinking" ? reasoning.label : null));
+          : (() => {
+              const raw =
+                getProviderOptionCurrentLabel(
+                  reasoning,
+                  modelSelection,
+                  traits.reportedModelSelection,
+                ) ??
+                (reasoning.id === "thinking"
+                  ? localizeReasoningControlLabel(reasoning, resolve)
+                  : null);
+              return raw && isReasoningControl(reasoning)
+                ? (localizeReasoningOptionLabel(reasoningValue, raw, resolve) ?? raw)
+                : raw;
+            })();
+  const word = rawWord;
   // Agent options such as modes live in the picker; the trigger adds only the context window.
   const contextWindow =
     visibility.contextWindowDescriptor &&
@@ -275,6 +296,7 @@ function moveBetweenRows(event: KeyboardEvent<HTMLElement>) {
 
 function EffortLevels(props: { traits: TraitsSelectionInput }) {
   const traits = useTraitsSelection(props.traits);
+  const resolve = useMessages();
   const { effort, others } = columnControls(traits.selectDescriptors, traits.booleanDescriptors);
   if (traits.modelIsUnavailable) {
     return (
@@ -283,7 +305,11 @@ function EffortLevels(props: { traits: TraitsSelectionInput }) {
           const value = traits.currentLabel(descriptor);
           return value ? (
             <div key={descriptor.id}>
-              <div className={COLUMN_LABEL}>{descriptor.label}</div>
+              <div className={COLUMN_LABEL}>
+                {descriptor.type === "select" && isReasoningControl(descriptor)
+                  ? localizeReasoningControlLabel(descriptor, resolve)
+                  : descriptor.label}
+              </div>
               <div className="px-2 pb-1.5 text-muted-foreground/80 text-xs">{value}</div>
             </div>
           ) : null;
@@ -332,9 +358,12 @@ function EffortRows(props: { control: ColumnControl; traits: TraitsSelection; lo
   const messages = useMessages();
   const { control, traits } = props;
   const { descriptor } = control;
+  const controlLabel = isReasoningControl(descriptor)
+    ? localizeReasoningControlLabel(descriptor, messages)
+    : descriptor.label;
   if (control.kind === "boolean") {
     return (
-      <div role="radiogroup" aria-label={descriptor.label} className="flex flex-col gap-0.5">
+      <div role="radiogroup" aria-label={controlLabel} className="flex flex-col gap-0.5">
         {([true, false] as const).map((value) => (
           <ColumnRow
             key={String(value)}
@@ -355,24 +384,27 @@ function EffortRows(props: { control: ColumnControl; traits: TraitsSelection; lo
   // An "Ultrathink:" prefix selects a level the column does not offer.
   const shown = choices.some((option) => option.id === value);
   return (
-    <div role="radiogroup" aria-label={descriptor.label} className="flex flex-col gap-0.5">
+    <div role="radiogroup" aria-label={controlLabel} className="flex flex-col gap-0.5">
       {locked ? (
         <div className="px-2 pb-1.5 text-muted-foreground/80 text-xs">
           {messages(ULTRATHINK_IN_BODY_NOTE)}
         </div>
       ) : null}
-      {choices.map((option, index) => (
-        <ColumnRow
-          key={option.id}
-          label={option.label}
-          selected={option.id === value}
-          tabStop={shown ? option.id === value : index === 0}
-          description={option.description}
-          isDefault={option.isDefault}
-          disabled={locked}
-          onPick={() => traits.changeSelect(control.descriptor, option.id)}
-        />
-      ))}
+      {choices.map((option, index) => {
+        const localized = localizeReasoningOption(control.descriptor, option, messages);
+        return (
+          <ColumnRow
+            key={option.id}
+            label={localized.label}
+            selected={option.id === value}
+            tabStop={shown ? option.id === value : index === 0}
+            description={localized.description}
+            isDefault={option.isDefault}
+            disabled={locked}
+            onPick={() => traits.changeSelect(control.descriptor, option.id)}
+          />
+        );
+      })}
     </div>
   );
 }
@@ -400,13 +432,20 @@ function OptionMenuRow(props: {
   tabStop: boolean;
 }) {
   const gt = useGT();
+  const messages = useMessages();
   const { descriptor, traits } = props;
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const popupRef = useRef<HTMLDivElement>(null);
-  const choices = selectableProviderOptionChoices(descriptor);
+  const choices = selectableProviderOptionChoices(descriptor).map((choice) => ({
+    choice,
+    ...localizeReasoningOption(descriptor, choice, messages),
+  }));
   const value = traits.selectValue(descriptor);
-  const current = choices.find((choice) => choice.id === value)?.label ?? "";
+  const current = choices.find(({ choice }) => choice.id === value)?.label ?? "";
+  const controlLabel = isReasoningControl(descriptor)
+    ? localizeReasoningControlLabel(descriptor, messages)
+    : descriptor.label;
   return (
     <Menu
       open={open}
@@ -430,7 +469,7 @@ function OptionMenuRow(props: {
             type="button"
             data-effort-row
             tabIndex={props.tabStop ? 0 : -1}
-            aria-label={`${descriptor.label}: ${current}`}
+            aria-label={`${controlLabel}: ${current}`}
             className={cn(OPTION_ROW, "data-popup-open:bg-foreground/[0.09]")}
             onKeyDown={(event) => {
               if (event.key !== "ArrowRight") return;
@@ -441,7 +480,7 @@ function OptionMenuRow(props: {
           />
         }
       >
-        <OptionRowText label={descriptor.label} value={current} />
+        <OptionRowText label={controlLabel} value={current} />
         <ChevronRightIcon
           aria-hidden="true"
           className="-me-1 size-3.5 shrink-0 text-muted-foreground"
@@ -477,20 +516,20 @@ function OptionMenuRow(props: {
         }}
       >
         <MenuRadioGroup
-          aria-label={descriptor.label}
+          aria-label={controlLabel}
           value={value}
           onValueChange={(next: string) => {
             if (next !== value) traits.changeSelect(descriptor, next);
           }}
         >
-          {choices.map((choice) => (
+          {choices.map(({ choice, label, description }) => (
             <MenuRadioItem key={choice.id} value={choice.id} closeOnClick>
               <span className="flex items-center gap-3">
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate">{choice.label}</span>
-                  {choice.description ? (
+                  <span className="truncate">{label}</span>
+                  {description ? (
                     <span className="line-clamp-2 text-muted-foreground text-xs">
-                      {choice.description}
+                      {description}
                     </span>
                   ) : null}
                 </span>
@@ -516,19 +555,23 @@ function OptionSwitchRow(props: {
   tabStop: boolean;
 }) {
   const gt = useGT();
+  const messages = useMessages();
   const { descriptor, traits } = props;
   const checked = descriptor.currentValue === true;
+  const controlLabel = isReasoningControl(descriptor)
+    ? localizeReasoningControlLabel(descriptor, messages)
+    : descriptor.label;
   return (
     <label className={cn(OPTION_ROW, "has-focus-visible:bg-foreground/[0.09]")}>
       <OptionRowText
-        label={descriptor.label}
+        label={controlLabel}
         value={checked ? gt({ context: "option state" })`On` : gt({ context: "option state" })`Off`}
       />
       <Switch
         size="sm"
         checked={checked}
         onCheckedChange={(next) => traits.changeBoolean(descriptor.id, next)}
-        aria-label={descriptor.label}
+        aria-label={controlLabel}
         data-effort-row
         tabIndex={props.tabStop ? 0 : -1}
       />
@@ -562,10 +605,13 @@ export function ComposerEffortColumn(props: { traits: TraitsSelectionInput | nul
       <div className="shrink-0 px-3 pt-2.5">
         <div className="flex h-8.25 -translate-y-px items-center gap-2 border-b border-border/70 pb-1.5 text-sm">
           <span className="text-muted-foreground">
-            {controls?.effort?.descriptor.label ??
-              (controls?.others.length
+            {controls?.effort
+              ? isReasoningControl(controls.effort.descriptor)
+                ? localizeReasoningControlLabel(controls.effort.descriptor, messages)
+                : controls.effort.descriptor.label
+              : controls?.others.length
                 ? gt({ context: "heading for model options" })`Options`
-                : gt({ context: "heading for reasoning effort levels" })`Effort`)}
+                : gt({ context: "heading for reasoning effort levels" })`Effort`}
           </span>
           {visibility?.modelIsUnavailable ? null : (
             <span className="ms-auto min-w-0 truncate text-muted-foreground text-xs">

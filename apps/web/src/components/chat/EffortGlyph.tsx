@@ -20,6 +20,7 @@ const NAMED_LEVELS = new Set([
   DEFAULT_VARIANT_CHOICE_ID,
   "ultra",
   "persistent",
+  "enabled",
 ]);
 const OFF_LEVELS = new Set(["off", "none"]);
 // More bars than this no longer fit the glyph's height in whole pixels.

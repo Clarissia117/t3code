@@ -103,6 +103,8 @@ export function AgentRowLayout({
         <ProviderInstanceIcon
           driverKind={provider.driver}
           displayName={name}
+          accentColor={provider.accentColor}
+          customIcon={provider.customIcon}
           iconClassName={compact ? "size-4" : "size-[18px]"}
         />
       </RowIcon>

@@ -433,6 +433,108 @@ export const make = Effect.gen(function* () {
   const revealMain = Effect.fn("desktop.window.revealMain")((window: Electron.BrowserWindow) =>
     Effect.suspend(() => pendingMainReveals.get(window) ?? electronWindow.reveal(window)),
   );
+
+  let tray: Electron.Tray | null = null;
+  let trayWindow: Electron.BrowserWindow | null = null;
+  let powerSaveBlockerId: number | null = null;
+
+  const destroyTray = () => {
+    if (tray === null) return;
+    const existing = tray;
+    tray = null;
+    trayWindow = null;
+    try {
+      existing.destroy();
+    } catch {
+      // The tray may already be gone while the OS tears down during quit.
+    }
+  };
+
+  const hideToTray = (window: Electron.BrowserWindow) => {
+    if (!tray || window.isDestroyed() || typeof window.hide !== "function") return;
+    try {
+      window.hide();
+    } catch (cause) {
+      void runFork(logWindowWarning("failed to hide main window to tray", { cause }));
+    }
+  };
+
+  const showTrayWindow = () => {
+    const window = trayWindow;
+    if (window === null || window.isDestroyed()) return;
+    void runFork(revealMain(window));
+  };
+
+  const ensureTray = (
+    window: Electron.BrowserWindow,
+    iconPaths: DesktopAssets.DesktopIconPaths,
+  ): boolean => {
+    if (environment.platform === "darwin") return false;
+    // Tests stub electron without native Tray/Menu; leave minimize behavior unchanged there.
+    if (
+      typeof Electron.Tray !== "function" ||
+      typeof Electron.Menu?.buildFromTemplate !== "function"
+    ) {
+      return false;
+    }
+    if (tray !== null && trayWindow === window) return true;
+    destroyTray();
+    const preferred = environment.platform === "win32" ? iconPaths.ico : iconPaths.png;
+    const iconPath =
+      Option.getOrUndefined(preferred) ??
+      Option.getOrUndefined(iconPaths.png) ??
+      Option.getOrUndefined(iconPaths.ico) ??
+      Option.getOrUndefined(iconPaths.icns);
+    if (iconPath === undefined) return false;
+    try {
+      const created = new Electron.Tray(iconPath);
+      created.setToolTip(environment.displayName);
+      created.setContextMenu(
+        Electron.Menu.buildFromTemplate([
+          { label: m(msg("Show window")), click: () => showTrayWindow() },
+          { label: m(msg("Hide window")), click: () => hideToTray(window) },
+          { type: "separator" },
+          {
+            label: m(msg("Quit T3 Code")),
+            click: () => {
+              void runFork(electronApp.quit);
+            },
+          },
+        ]),
+      );
+      created.on("click", () => showTrayWindow());
+      created.on("double-click", () => showTrayWindow());
+      tray = created;
+      trayWindow = window;
+      return true;
+    } catch (cause) {
+      void runFork(logWindowWarning("failed to create system tray icon", { cause }));
+      return false;
+    }
+  };
+
+  function stopPowerSaveBlocker(): void {
+    if (powerSaveBlockerId === null) return;
+    const id = powerSaveBlockerId;
+    powerSaveBlockerId = null;
+    try {
+      Electron.powerSaveBlocker.stop(id);
+    } catch {
+      // The blocker is released with the process if Electron has already torn it down.
+    }
+  }
+
+  const startPowerSaveBlocker = () => {
+    if (powerSaveBlockerId !== null) return;
+    const blocker = Electron.powerSaveBlocker;
+    if (typeof blocker?.start !== "function") return;
+    try {
+      powerSaveBlockerId = blocker.start("prevent-app-suspension");
+      process.once("exit", stopPowerSaveBlocker);
+    } catch (cause) {
+      void runFork(logWindowWarning("failed to prevent system sleep", { cause }));
+    }
+  };
   let flushMainWindowBounds: Effect.Effect<void> = Effect.void;
   let remoteRequestHeaderOwner: Electron.BrowserWindow | null = null;
   // A thread pop-out is an empty window the main renderer draws into, so it shares that page's
@@ -512,6 +614,7 @@ export const make = Effect.gen(function* () {
       yield* logWindowWarning("saved main window bounds could not be restored; using defaults");
     }
     if (yield* Ref.get(desktopState.quitting)) return Option.none();
+    startPowerSaveBlocker();
     const window = yield* electronWindow.create({
       ...initialBounds,
       minWidth: DesktopAppSettings.MIN_MAIN_WINDOW_SIZE.width,
@@ -1033,6 +1136,11 @@ export const make = Effect.gen(function* () {
     window.on("close", () => {
       runFork(flushBoundsPersist);
     });
+    if (ensureTray(window, iconPaths)) {
+      window.on("minimize", () => {
+        hideToTray(window);
+      });
+    }
 
     if (environment.platform === "darwin") {
       // Mouse drivers can deliver Back/Forward as macOS swipe gestures instead of buttons.
@@ -1230,6 +1338,7 @@ export const make = Effect.gen(function* () {
 
     window.on("closed", () => {
       closeThreadPopouts();
+      if (trayWindow === window) destroyTray();
       if (!backendHasStarted) mainClosedDuringStartup = true;
       clearDevelopmentLoadRetry();
       clearBoundsPersist();
@@ -1237,6 +1346,14 @@ export const make = Effect.gen(function* () {
         remoteRequestHeaderOwner = null;
         detachRemoteRequestHeaders();
       }
+      void runFork(
+        Ref.get(desktopState.quitting).pipe(
+          Effect.flatMap((quitting) => {
+            if (!quitting) return Effect.void;
+            return Effect.sync(stopPowerSaveBlocker);
+          }),
+        ),
+      );
       void runPromise(electronWindow.clearMain(Option.some(window)));
     });
 

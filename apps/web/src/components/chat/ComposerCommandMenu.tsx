@@ -101,6 +101,7 @@ export type ComposerCommandItem =
       model: string;
       driverKind: ProviderDriverKind;
       providerDisplayName: string;
+      providerCustomIcon: string | undefined;
       acpRegistryAgentId: string | undefined;
       acpRegistryIconUrl: string | undefined;
       label: string;
@@ -362,6 +363,7 @@ const ComposerCommandMenuItem = memo(function ComposerCommandMenuItem(props: {
         <ProviderInstanceIcon
           driverKind={props.item.driverKind}
           displayName={props.item.providerDisplayName}
+          customIcon={props.item.providerCustomIcon}
           acpRegistryAgentId={props.item.acpRegistryAgentId}
           acpRegistryIconUrl={props.item.acpRegistryIconUrl}
           className="size-4 shrink-0"

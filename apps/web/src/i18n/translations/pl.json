@@ -330,6 +330,28 @@
   "961568ec31c542e9": [["first"], " i ", ["second"]],
   "ece098da718ddc46": [["first"], " i ", ["last"]],
   "4a6cef2560bb9a7d": [["first"], ", ", ["rest"]],
+  "d36e0cf28500dcf8": "Reasoning Effort",
+  "0d4f666524866024": "Deep Thinking",
+  "47af200682d95f3d": "Thinking",
+  "9df526063d9439e9": "Effort",
+  "13e08f2e2f45dc4c": "None",
+  "e295a894d2358baf": "Off",
+  "7e657520719d0ad3": "Minimal",
+  "2e428a61d9a8d48b": "Low",
+  "e013e361c38a9916": "Medium",
+  "8c00d10de59501b4": "High",
+  "d277f1bb54cd06f8": "Extra High",
+  "4948f09be3472181": "Max",
+  "8f270c797709d338": "On (default)",
+  "f06cda31ff0a9ba8": "Default",
+  "6f3ec8bdf8830e06": "Choose reasoning effort level for this session",
+  "c025c117f8019e5c": "Use the model default effort",
+  "d90bea5ec32b7e26": "Briefest reasoning",
+  "c9fa540f1b1ef5e4": "Light reasoning",
+  "4dccd33d459c86b0": "Balanced reasoning",
+  "52a6c141b0a58ccc": "Deep reasoning",
+  "72c6cff38c07a0d9": "Very deep reasoning",
+  "72ff061520692b3b": "Maximum reasoning effort",
   "ecc6d3027eee509d": "Normalny",
   "4d4fa2e9cff279f9": [["label"], ": włączone"],
   "c3ebf54d06929c29": [["label"], ": wyłączone"],
@@ -9300,7 +9322,11 @@
           [
             "term",
             "select",
-            { "cr": "change requesty", "mr": "merge requesty", "other": "pull requesty" }
+            {
+              "cr": "change requesty",
+              "mr": "merge requesty",
+              "other": "pull requesty"
+            }
           ]
         ],
         "many": [
@@ -9309,7 +9335,11 @@
           [
             "term",
             "select",
-            { "cr": "change requestów", "mr": "merge requestów", "other": "pull requestów" }
+            {
+              "cr": "change requestów",
+              "mr": "merge requestów",
+              "other": "pull requestów"
+            }
           ]
         ],
         "one": [
@@ -9318,7 +9348,11 @@
           [
             "term",
             "select",
-            { "cr": "change request", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "change request",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -9327,7 +9361,11 @@
           [
             "term",
             "select",
-            { "cr": "change requesta", "mr": "merge requesta", "other": "pull requesta" }
+            {
+              "cr": "change requesta",
+              "mr": "merge requesta",
+              "other": "pull requesta"
+            }
           ]
         ]
       }
@@ -11185,6 +11223,8 @@
   "9c02cb24883723b8": "Nowy",
   "6be60e9733a1cef6": "Usuń z ulubionych",
   "3cd02de4e4cc8443": "Dodaj do ulubionych",
+  "c970b75f0bcade4d": "Model multiplier",
+  "8b55896cd9047cf2": "Free",
   "5c07d8f2e865bc06": "Niedostępne",
   "d0caab10e0d663f5": ["Model ", ["label"]],
   "fb5da2e7b41533ea": ["Skonfiguruj ", ["provider"]],
@@ -14773,7 +14813,17 @@
   "ec4bf0bce12d6b9c": "Podlinkowywanie...",
   "3e42814d5a07cf27": "Podlinkuj",
   "2fa87a620c5db1e0": "Podlinkuj pull requesta",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " chce scalić do ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " chce scalić do ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Nie udało się zapisać dostępu opiekuna",
   "0132728080519974": [
     "Nie udało się skopiować linku do ",
@@ -16626,7 +16676,14 @@
   "90084d8fffa782d8": "Powiązane przez Ciebie",
   "d7ed527e069220cf": "Utworzone z tego wątku",
   "8f6d43742110dd63": "Powiązane przez agenta",
-  "a3d03da7c8b9912e": ["powiązano", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "powiązano",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Znalezione w stacku",
   "edd5611a96a67013": "Odrzucone",
   "3d6039f3e56f6448": "Oczekiwanie na stan hosta",
@@ -17169,6 +17226,8 @@
   "f127c8501fcc93c3": "np. Praca",
   "92dc35c84197a455": "Kolor akcentu",
   "a32bedfa7112003e": "Opcjonalny znacznik wyświetlany w selektorze.",
+  "b647f53a6b1b9128": "Icon",
+  "a58b673681076ec4": "Optional image shown beside this provider in pickers and threads.",
   "a48b34d1adb829b6": "Dodawanie...",
   "2d83ef9a9653d5cc": "Zaloguj się do Codex",
   "90678cefd1e1704a": "Przejdź do logowania",
@@ -17405,7 +17464,12 @@
     [
       "count",
       "plural",
-      { "few": "sekundy", "many": "sekund", "one": "sekunda", "other": "sekundy" }
+      {
+        "few": "sekundy",
+        "many": "sekund",
+        "one": "sekunda",
+        "other": "sekundy"
+      }
     ]
   ],
   "ec045fc4902f8611": "Interwał sprawdzania stanu dostawcy",
@@ -19581,6 +19645,19 @@
   "87a02e918f260b79": "Nie udało się otworzyć linku dostawcy.",
   "1dc7d71048455fa8": "Nie udało się załadować terminala logowania. Anuluj i spróbuj zalogować się ponownie.",
   "1ee0928d28ec4af2": "Terminal logowania dostawcy",
+  "2e689d97edc320a8": "Enter an http(s) image URL.",
+  "f3b9036a637776e1": "Choose a PNG, JPEG, WebP, or GIF image.",
+  "ea822866e6ff00da": "Choose an image smaller than 5 MB.",
+  "b9357bcd70e54159": "That image could not be used.",
+  "b458da37774dd983": "Image URL",
+  "64812016f14d4400": ["Image URL for ", ["provider"]],
+  "6612b103155b4a72": ["Change icon for ", ["provider"]],
+  "07b0d4134e908c54": ["Add icon for ", ["provider"]],
+  "a8c5daf926540ad0": "PNG, JPEG, WebP, or GIF. Larger images are resized to 96 px.",
+  "3b94d2f786e8ad58": "Upload image",
+  "49dbf95266bb5240": "Image URL",
+  "e321d312eb7386a8": "Apply",
+  "3bfa8a0efa9e0d04": "Clear icon",
   "0ad343123a7c449b": "Schowek jest niedostępny podczas kopiowania linku logowania dostawcy.",
   "536600a490636d3b": "Nie udało się skopiować linku logowania dostawcy do schowka.",
   "8b7fa7359bc5eed1": "Rozpoczynanie logowania…",
@@ -23047,6 +23124,14 @@
   "2fbd421139ce3c29": "Wstecz",
   "c4828c33d09ed09c": "Do przodu",
   "18600b36873c0a35": "Strona główna T3 Code",
+  "7e89e1acc52e5ba7": "Refresh credits",
+  "ec862d197fafa23c": "Credits",
+  "d817e1150bd781f2": "Not signed in",
+  "e8521ec8089b97b7": "Not supported on this platform",
+  "e69af70ec1d47e08": "Could not read credentials",
+  "32111e0efc4c768e": "Sign in again",
+  "f35104a2a6741af7": "Could not reach the credits service",
+  "2f05db04cf099059": "Used",
   "aba2fe3ecdb4e1ed": [
     [
       "count",
@@ -24021,6 +24106,11 @@
   "49c4cd88ca4d260a": "Brak aktywności w tym oknie.",
   "0a492183a4c7bb3d": "Bez ceny",
   "7853bd9e23f25bb6": "Razem",
+  "90f97cd6f50f9fed": "Expires",
+  "b7917ea1be8ebe18": "Credits",
+  "9a3a57cc70870568": "Connect to a server to see credits.",
+  "2a4ade0d83071c98": "Loading credits…",
+  "63a3dc8226a19485": "No credits data yet.",
   "873ae13250e5bc5c": "Wszystkie środowiska",
   "e051bdc6c63a0b4b": "Brak połączonych środowisk.",
   "b11af3f3da3d494e": "Sumy są częściowe, dopóki wybrane środowiska się skanują.",
@@ -25430,8 +25520,21 @@
   "a0a40e4f3b7652dd": [["label"], ": wpisy"],
   "6bfbb7478e35f0f6": "słownik",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" przez ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " przez ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Nie udało się wstawić instrukcji umiejętności. Wybierz kompletny, czytelny lokalny plik umiejętności.",
   "c626556267b04869": "Nie wysłano podyktowanej wiadomości. Zabezpiecz lub usuń klucze w pierwotnej wersji roboczej i wyślij ponownie.",
@@ -25455,11 +25558,21 @@
     " w ustawieniach Kontroli wersji."
   ],
   "a21254b9f28477f8": ["Konto ", ["label"], " dla ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Domyślne (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Domyślne (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Domyślne",
   "9074ac3bf0bf490a": [
     "Ten login nie jest już zalogowany, więc ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " używa konta domyślnego."
   ],
   "4e1b110c75783939": "Usuń nadpisanie",

@@ -2,6 +2,10 @@ import {
   buildTraitsTriggerDisplay,
   getDescriptorStringValue,
   getTraitSelectChange,
+  isReasoningControl,
+  localizeReasoningControlLabel,
+  localizeReasoningOption,
+  localizeReasoningOptionLabel,
   replaceDescriptorCurrentValue,
   selectableProviderOptionChoices,
   isReasoningSelect,
@@ -364,8 +368,19 @@ export function useTraitsSelection({
       selected.ultrathinkPromptControlled && descriptor.id === selected.primarySelectDescriptor?.id
         ? "ultrathink"
         : (getDescriptorStringValue(descriptor, modelSelection, reportedModelSelection) ?? ""),
-    currentLabel: (descriptor: ProviderOptionDescriptor) =>
-      getProviderOptionCurrentLabel(descriptor, modelSelection, reportedModelSelection),
+    currentLabel: (descriptor: ProviderOptionDescriptor) => {
+      const raw = getProviderOptionCurrentLabel(descriptor, modelSelection, reportedModelSelection);
+      if (!raw || !isReasoningControl(descriptor)) return raw;
+      return (
+        localizeReasoningOptionLabel(
+          descriptor.type === "select"
+            ? getDescriptorStringValue(descriptor, modelSelection, reportedModelSelection)
+            : undefined,
+          raw,
+          resolve,
+        ) ?? raw
+      );
+    },
     changeSelect: (
       descriptor: Extract<ProviderOptionDescriptor, { type: "select" }>,
       value: string,
@@ -425,7 +440,9 @@ const TraitsMenuContent = memo(function TraitsMenuContentImpl({
               {index > 0 ? <MenuDivider /> : null}
               <MenuGroup>
                 <div className="px-2 pt-1.5 pb-1 font-medium text-muted-foreground text-xs">
-                  {descriptor.label}
+                  {isReasoningControl(descriptor)
+                    ? localizeReasoningControlLabel(descriptor, resolve)
+                    : descriptor.label}
                 </div>
                 <div className="px-2 pb-1.5 text-muted-foreground/80 text-xs">{value}</div>
               </MenuGroup>
@@ -443,7 +460,9 @@ const TraitsMenuContent = memo(function TraitsMenuContentImpl({
           {index > 0 ? <MenuDivider /> : null}
           <MenuGroup>
             <div className="px-2 pt-1.5 pb-1 font-medium text-muted-foreground text-xs">
-              {descriptor.label}
+              {isReasoningControl(descriptor)
+                ? localizeReasoningControlLabel(descriptor, resolve)
+                : descriptor.label}
             </div>
             {ultrathinkInBodyText && descriptor.id === primarySelectDescriptor?.id ? (
               <div className="px-2 pb-1.5 text-muted-foreground/80 text-xs">
@@ -454,27 +473,30 @@ const TraitsMenuContent = memo(function TraitsMenuContentImpl({
               value={traits.selectValue(descriptor)}
               onValueChange={(value) => traits.changeSelect(descriptor, value)}
             >
-              {selectableProviderOptionChoices(descriptor).map((option) => (
-                <MenuRadioItem
-                  key={option.id}
-                  value={option.id}
-                  hideIndicator
-                  closeOnClick={closeOnClick}
-                  disabled={ultrathinkInBodyText && descriptor.id === primarySelectDescriptor?.id}
-                >
-                  <span className="flex w-full min-w-0 flex-col">
-                    <span className="flex min-w-0 items-center gap-1">
-                      <span className="min-w-0 truncate">{option.label}</span>
-                      {option.isDefault ? <DefaultBadge /> : null}
-                    </span>
-                    {option.description ? (
-                      <span className="max-w-56 text-pretty text-muted-foreground/80 text-xs">
-                        {option.description}
+              {selectableProviderOptionChoices(descriptor).map((option) => {
+                const localized = localizeReasoningOption(descriptor, option, resolve);
+                return (
+                  <MenuRadioItem
+                    key={option.id}
+                    value={option.id}
+                    hideIndicator
+                    closeOnClick={closeOnClick}
+                    disabled={ultrathinkInBodyText && descriptor.id === primarySelectDescriptor?.id}
+                  >
+                    <span className="flex w-full min-w-0 flex-col">
+                      <span className="flex min-w-0 items-center gap-1">
+                        <span className="min-w-0 truncate">{localized.label}</span>
+                        {option.isDefault ? <DefaultBadge /> : null}
                       </span>
-                    ) : null}
-                  </span>
-                </MenuRadioItem>
-              ))}
+                      {localized.description ? (
+                        <span className="max-w-56 text-pretty text-muted-foreground/80 text-xs">
+                          {localized.description}
+                        </span>
+                      ) : null}
+                    </span>
+                  </MenuRadioItem>
+                );
+              })}
             </MenuRadioGroup>
           </MenuGroup>
         </div>
@@ -484,7 +506,9 @@ const TraitsMenuContent = memo(function TraitsMenuContentImpl({
           {index > 0 || selectDescriptors.length > 0 ? <MenuDivider /> : null}
           <MenuGroup>
             <div className="px-2 py-1.5 font-medium text-muted-foreground text-xs">
-              {descriptor.label}
+              {isReasoningControl(descriptor)
+                ? localizeReasoningControlLabel(descriptor, resolve)
+                : descriptor.label}
             </div>
             <MenuRadioGroup
               value={descriptor.currentValue === true ? "on" : "off"}

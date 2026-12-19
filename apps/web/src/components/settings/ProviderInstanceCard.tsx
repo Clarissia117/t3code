@@ -43,6 +43,7 @@ import { cn } from "../../lib/utils";
 import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
 import { useStableCallback } from "../../hooks/useStableCallback";
 import { normalizeProviderAccentColor } from "../../providerInstances";
+import { normalizeProviderCustomIcon } from "../../providerCustomIcon";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import { DraftInput } from "../ui/draft-input";
@@ -66,6 +67,7 @@ import {
 import { ProviderModelsSection } from "./ProviderModelsSection";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import { ProviderAccentColorPicker } from "./ProviderAccentColorPicker";
+import { ProviderCustomIconPicker } from "./ProviderCustomIconPicker";
 import { RedactedSensitiveText } from "./RedactedSensitiveText";
 import { PROVIDER_PRESENTATION } from "../usage/usageProviders";
 import { UsageAccessReads } from "../usage/UsageAccessReads";
@@ -933,6 +935,7 @@ export function ProviderInstanceCard({
   const displayName =
     instance.displayName?.trim() || driverOption?.label || String(instance.driver);
   const accentColor = normalizeProviderAccentColor(instance.accentColor);
+  const customIcon = normalizeProviderCustomIcon(instance.customIcon);
   const managedPolicy = useManagedPolicy(environmentId);
   const instanceLocks = managedInstanceLocks(managedPolicy, instance.driver, m);
   const managedDriverReason = isManagedDriverAllowed(managedPolicy, instance.driver)
@@ -1018,6 +1021,15 @@ export function ProviderInstanceCard({
         : (rest as ProviderInstanceConfig),
     );
   };
+  const updateCustomIcon = (value: string) => {
+    const normalized = normalizeProviderCustomIcon(value);
+    const { customIcon: _omit, ...rest } = instance;
+    onUpdate(
+      normalized
+        ? ({ ...rest, customIcon: normalized } as ProviderInstanceConfig)
+        : (rest as ProviderInstanceConfig),
+    );
+  };
 
   const updateConfig = (nextConfig: Record<string, unknown> | undefined) => {
     const { config: _omit, ...rest } = instance;
@@ -1069,6 +1081,7 @@ export function ProviderInstanceCard({
       driverKind={driverKind ?? instance.driver}
       displayName={displayName}
       accentColor={accentColor}
+      customIcon={customIcon}
       acpRegistryAgentId={
         readConfigString(instance.config, "source") === "local"
           ? undefined
@@ -1466,6 +1479,24 @@ export function ProviderInstanceCard({
                 onCommit={updateDisplayName}
                 placeholder={driverOption?.label ?? gt`Instance label`}
                 spellCheck={false}
+              />
+            </div>
+          }
+        />
+        <SettingsRow
+          title={gt`Icon`}
+          description={gt`Optional image shown beside this provider in pickers and threads.`}
+          control={
+            <div
+              inert={readOnly}
+              aria-disabled={readOnly || undefined}
+              className={cn(readOnly && "opacity-50 select-none")}
+            >
+              <ProviderCustomIconPicker
+                layout="inline"
+                displayName={displayName}
+                value={customIcon}
+                onCommit={updateCustomIcon}
               />
             </div>
           }

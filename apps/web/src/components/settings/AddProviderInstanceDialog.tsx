@@ -31,6 +31,7 @@ import {
 
 import { cn } from "../../lib/utils";
 import { normalizeProviderAccentColor } from "../../providerInstances";
+import { normalizeProviderCustomIcon } from "../../providerCustomIcon";
 import { managedInstanceLocks, useManagedPolicy } from "../../state/managedPolicy";
 import { readEnvironmentScope, useEnvironmentScope } from "../../state/session";
 import { Button } from "../ui/button";
@@ -42,6 +43,7 @@ import { RadioGroup } from "../ui/radio-group";
 import { toastManager } from "../ui/toast";
 import { providerClients } from "./providerDriverMeta";
 import { ProviderAccentColorPicker } from "./ProviderAccentColorPicker";
+import { ProviderCustomIconPicker } from "./ProviderCustomIconPicker";
 import { SettingsGroup } from "./SettingsGroup";
 import { SettingsRow } from "./settingsLayout";
 import { ProviderSettingsForm, deriveProviderSettingsFields } from "./ProviderSettingsForm";
@@ -223,9 +225,11 @@ export function AddProviderInstanceDialog({
   const defaultIdentity: ProviderIdentityDraft = {
     label: driverOption.label,
     accentColor: "",
+    customIcon: "",
     instanceIdOverride: null,
   };
-  const { label, accentColor, instanceIdOverride } = identityByDriver[driver] ?? defaultIdentity;
+  const { label, accentColor, customIcon, instanceIdOverride } =
+    identityByDriver[driver] ?? defaultIdentity;
   const instanceId =
     instanceIdOverride ??
     deriveAvailableInstanceId(
@@ -396,12 +400,14 @@ export function AddProviderInstanceDialog({
         : (configByDriver[driver] ?? {});
     const hasConfig = Object.keys(config).length > 0;
     const normalizedAccentColor = normalizeProviderAccentColor(accentColor);
+    const normalizedCustomIcon = normalizeProviderCustomIcon(customIcon);
 
     const nextInstance: ProviderInstanceConfig = {
       driver,
       enabled: true,
       ...(label.trim().length > 0 ? { displayName: label.trim() } : {}),
       ...(normalizedAccentColor ? { accentColor: normalizedAccentColor } : {}),
+      ...(normalizedCustomIcon ? { customIcon: normalizedCustomIcon } : {}),
       ...(hasConfig ? { config } : {}),
       ...(isLocalAcp && localEnvironment.length > 0 ? { environment: localEnvironment } : {}),
     };
@@ -742,6 +748,18 @@ export function AddProviderInstanceDialog({
                       displayName={label || driverOption.label}
                       value={accentColor || undefined}
                       onCommit={(value) => setIdentityDraft({ accentColor: value })}
+                      layout="inline"
+                    />
+                  }
+                />
+                <SettingsRow
+                  title={gt`Icon`}
+                  description={gt`Optional image shown beside this provider in pickers and threads.`}
+                  control={
+                    <ProviderCustomIconPicker
+                      displayName={label || driverOption.label}
+                      value={customIcon || undefined}
+                      onCommit={(value) => setIdentityDraft({ customIcon: value })}
                       layout="inline"
                     />
                   }
