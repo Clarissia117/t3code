@@ -3246,6 +3246,17 @@ describe("AntigravityAdapter session system prompt", () => {
     "carries PR linking once per turn on 1.5.1, which does not advertise a system prompt append",
     () =>
       Effect.gen(function* () {
+        const mcpSessions = yield* McpProviderSessions.McpProviderSessions;
+        yield* mcpSessions.set({
+          environmentId: EnvironmentId.make("env-antigravity"),
+          threadId: ThreadId.make("thread-antigravity-test"),
+          providerSessionId: ProviderSessionId.make("provider-session-antigravity-test"),
+          providerInstanceId: ProviderInstanceId.make("antigravity-test"),
+          endpoint: "http://127.0.0.1:3773/mcp",
+          authorizationHeader: "Bearer antigravity-test-token",
+          browserToolsAvailable: true,
+          capabilities: new Set(["pull-requests"]),
+        });
         const agy = yield* openAgyHarness({ agentVersion: "1.5.1" });
         yield* agy.thread.turn("open a PR");
         const sent = encodeJson(agy.controller().prompts()[0]?.prompt);

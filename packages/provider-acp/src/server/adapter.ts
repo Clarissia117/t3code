@@ -148,6 +148,7 @@ import {
 } from "./sessionConfig.ts";
 import * as AcpSessionRuntime from "./AcpSessionRuntime.ts";
 import {
+  shouldIncludeDeviceInstructions,
   startsWithT3PromptInstructions,
   stripT3PromptInstructions,
   t3AcpPromptWithInstructions,
@@ -12293,10 +12294,18 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
         ) {
           const mcpSession = yield* mcpSessions.read(turnInput.threadId);
           const toolExposure = mcpToolExposureMode(flavor.deferMcpTools);
+          const deviceInUse =
+            mcpSession?.deviceInUse === undefined ? false : yield* mcpSession.deviceInUse;
+          const deviceToolsDelivered =
+            (yield* Ref.get(promptInstructionStates)).get(sessionId)?.hasDeviceTools === true;
           const instructionState = {
             interactionMode: turnInput.runtimePolicy.interactionMode,
             hasT3Mcp: mcpSession !== undefined,
-            hasDeviceTools: mcpSession?.capabilities?.has("device") === true,
+            hasDeviceTools: shouldIncludeDeviceInstructions(
+              mcpSession?.capabilities?.has("device") === true,
+              deviceInUse || deviceToolsDelivered,
+              turnInput.message.text,
+            ),
             hasBrowserTools: mcpSession?.capabilities?.has("preview") === true,
             ...(toolExposure === undefined ? {} : { toolExposure }),
           } satisfies T3AcpInstructionState;
@@ -12346,8 +12355,9 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
             model: turnInput.modelSelection.model,
             runtimePolicy: turnInput.runtimePolicy,
             pullRequestLinking:
-              sessionSetup === null ||
-              flavor.sessionCarriesPullRequestLinking?.(sessionSetup.initializeResult) !== true,
+              instructionState.hasT3Mcp &&
+              (sessionSetup === null ||
+                flavor.sessionCarriesPullRequestLinking?.(sessionSetup.initializeResult) !== true),
           });
           // The agent keeps its own history, so resend only after compaction or when the text changes.
           const sendRuntimeInstructions =

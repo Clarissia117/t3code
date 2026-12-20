@@ -54,6 +54,7 @@ import {
   providerTurnsTotal,
   withMetrics,
 } from "../observability/Metrics.ts";
+import * as DeviceService from "../device/DeviceService.ts";
 import * as DocumentText from "../provider/DocumentText.ts";
 import { ProviderWorkspaceMissingError } from "../provider/Errors.ts";
 import * as ProviderInstallationGate from "../provider/ProviderInstallationGate.ts";
@@ -526,7 +527,15 @@ export const layerWithOptions = (
       /** Unreadable settings must preserve explicit browser-access opt-outs. */
       const serverSettings = yield* Effect.serviceOption(ServerSettings.ServerSettingsService);
       const projectService = yield* Effect.serviceOption(ProjectService.ProjectService);
+      const deviceService = yield* Effect.serviceOption(DeviceService.DeviceService);
       const spawner = yield* Effect.serviceOption(ChildProcessSpawner.ChildProcessSpawner);
+      const deviceInUse = (threadId: ThreadId) =>
+        Option.isNone(deviceService)
+          ? Effect.succeed(false)
+          : deviceService.value.sessionsForThread(threadId).pipe(
+              Effect.map((sessions) => sessions.length > 0),
+              Effect.orElseSucceed(() => false),
+            );
       const withEnvironmentReferences = Effect.fn(
         "ProviderSessionManagerV2.withEnvironmentReferences",
       )(function* (threadId: ThreadId, tools: McpProviderSessionTools) {
@@ -909,6 +918,7 @@ export const layerWithOptions = (
                   yield* mcpSessions.set({
                     ...existing,
                     mcpProject,
+                    deviceInUse: deviceInUse(threadId),
                     ...gatewaySignInRequiredFor(threadId),
                     tools: yield* routeThroughGateway(
                       threadId,
@@ -949,6 +959,7 @@ export const layerWithOptions = (
               ...credential.config,
               subagent,
               mcpProject,
+              deviceInUse: deviceInUse(threadId),
               ...gatewaySignInRequiredFor(threadId),
               tools: yield* routeThroughGateway(
                 threadId,

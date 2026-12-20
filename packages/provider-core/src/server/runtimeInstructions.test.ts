@@ -9,9 +9,10 @@ describe("buildRuntimeInstructions", () => {
   it("lists a multi-folder thread's folders and leaves single-folder text unchanged", () => {
     const base = { runtimeMode: "full-access", interactionMode: "default" } as const;
     const single = buildRuntimeInstructions({ harness: "Codex" });
+    assert.notInclude(single, "<pull_request_linking>");
     assert.equal(
-      single,
-      `${buildRuntimeInstructions({ harness: "Codex", pullRequestLinking: false })}\n\n${PULL_REQUEST_LINKING_INSTRUCTIONS}`,
+      buildRuntimeInstructions({ harness: "Codex", pullRequestLinking: true }),
+      `${single}\n\n${PULL_REQUEST_LINKING_INSTRUCTIONS}`,
     );
     assert.equal(
       buildRuntimeInstructions({ harness: "Codex", runtimePolicy: { ...base, cwd: "/work/app" } }),

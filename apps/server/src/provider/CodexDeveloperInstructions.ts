@@ -59,7 +59,7 @@ export function buildCodexAdditionalContext(
     ),
     t3_code_runtime: {
       kind: "application",
-      value: buildRuntimeInstructions({ harness: "Codex", ...runtime }),
+      value: buildRuntimeInstructions({ harness: "Codex", ...runtime, pullRequestLinking: true }),
     },
     ...(tools ? { t3_code_tools: { kind: "application", value: tools } } : {}),
   };

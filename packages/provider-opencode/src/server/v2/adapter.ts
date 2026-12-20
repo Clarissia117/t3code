@@ -72,7 +72,10 @@ import { readableProviderErrorMessage } from "../providerErrorMessage.ts";
 import * as McpProviderSession from "@t3tools/provider-core/server/mcpSession";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
 import { buildRuntimeInstructions } from "@t3tools/provider-core/server/runtimeInstructions";
-import { t3OrchestrationSystemPrompt } from "@t3tools/provider-core/server/orchestrationInstructions";
+import {
+  shouldIncludeDeviceInstructions,
+  t3OrchestrationSystemPrompt,
+} from "@t3tools/provider-core/server/orchestrationInstructions";
 import { splitsSurrogatePair } from "@t3tools/shared/assistantCitations";
 import { SKILL_MENTION_PATTERN } from "@t3tools/shared/composerInlineTokens";
 import { HTML_RENDER_TOOL_NAME } from "@t3tools/shared/htmlRender";
@@ -4970,16 +4973,24 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
         }
       }
       yield* prepareUserMcp(state, turnInput.threadId, directory, mcpSession);
+      const deviceInUse =
+        mcpSession?.deviceInUse === undefined ? false : yield* mcpSession.deviceInUse;
+      const hasDeviceTools = shouldIncludeDeviceInstructions(
+        mcpSession?.capabilities?.has("device") === true,
+        deviceInUse,
+        turnInput.message.text,
+      );
       const instructions = [
         buildRuntimeInstructions({
           agentFeedback: mcpAvailable ? (turnInput.agentFeedback ?? "off") : "off",
           harness: "OpenCode",
           model: turnInput.modelSelection.model,
           runtimePolicy: turnInput.runtimePolicy,
+          pullRequestLinking: mcpAvailable,
         }),
         t3OrchestrationSystemPrompt(
           mcpAvailable,
-          mcpSession?.capabilities?.has("device") === true,
+          hasDeviceTools,
           mcpSession?.capabilities?.has("preview") === true,
         ),
         mcpAvailable

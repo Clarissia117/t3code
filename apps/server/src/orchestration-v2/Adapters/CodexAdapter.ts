@@ -203,6 +203,7 @@ import {
 } from "@t3tools/provider-core/server/subagentProjection";
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
+import { shouldIncludeDeviceInstructions } from "@t3tools/provider-core/server/orchestrationInstructions";
 import { buildWorkspaceInstructions } from "@t3tools/provider-core/server/runtimeInstructions";
 
 import {
@@ -9061,6 +9062,13 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                 }),
               }).pipe(withAppServerDeadline("thread/resume"));
             }
+            const deviceInUse =
+              mcpSession?.deviceInUse === undefined ? false : yield* mcpSession.deviceInUse;
+            const deviceToolsAvailable = shouldIncludeDeviceInstructions(
+              mcpSession?.capabilities?.has("device") === true,
+              deviceInUse,
+              turnInput.message.text,
+            );
             const turnStartParams = yield* buildCodexTurnStartParams({
               cyberAccess: codexCyberAccess(models, turnInput.modelSelection.model),
               models,
@@ -9071,7 +9079,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               hasT3Mcp: mcpSession !== undefined,
               agentFeedback: turnInput.agentFeedback ?? "off",
               browserToolsAvailable: mcpSession?.browserToolsAvailable ?? true,
-              deviceToolsAvailable: mcpSession?.capabilities?.has("device") ?? false,
+              deviceToolsAvailable,
               homeWidgetsAvailable: Option.exists(
                 yield* Effect.serviceOption(FeatureFlags.FeatureFlags),
                 (flags) => flags.homeWidgets,

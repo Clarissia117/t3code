@@ -17,12 +17,18 @@ export function materializeReplayTranscriptRuntimeInstructions(
             ? "fx"
             : undefined;
   if (harness === undefined) return transcript;
-  const instructions = buildRuntimeInstructions({ harness, model: runtime.model });
+  const instructions = buildRuntimeInstructions({
+    harness,
+    model: runtime.model,
+    pullRequestLinking: true,
+  });
   // The notes name the model, so each prompt expects the ones for its session's current model.
   const sessionModels = new Map<unknown, string>();
   const notesFor = (sessionId: unknown) => {
     const model = sessionModels.get(sessionId) ?? runtime.model;
-    return model === runtime.model ? instructions : buildRuntimeInstructions({ harness, model });
+    return model === runtime.model
+      ? instructions
+      : buildRuntimeInstructions({ harness, model, pullRequestLinking: true });
   };
   // Like the adapter: notes go out until a prompt carrying that text succeeds, and a new runtime
   // or compaction resets that. Not mirrored, as no recording has them: Copilot compaction events,

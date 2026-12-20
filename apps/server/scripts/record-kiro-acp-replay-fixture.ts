@@ -563,6 +563,7 @@ const recordScenario = Effect.fn("recordKiroScenario")(function* (fixtureName: s
         runtimeInstructions: buildRuntimeInstructions({
           harness: "Kiro",
           model: variant.modelSelection.model,
+          pullRequestLinking: true,
         }),
       }),
       { type: "runtime_exit", status: closedCleanly ? "success" : "cancelled" } as const,

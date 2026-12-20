@@ -594,8 +594,8 @@ describe("CursorAdapter", () => {
             : {}),
         };
         const turn = compact
-          ? yield* thread.compact("Open the app.", turnOptions)
-          : yield* thread.startTurn("Open the app.", turnOptions);
+          ? yield* thread.compact("Open the app in the simulator.", turnOptions)
+          : yield* thread.startTurn("Open the app in the simulator.", turnOptions);
         yield* turn.awaitTerminal();
         lastProviderTurn = harness.providerTurns().find((t) => t.runAttemptId === turn.attemptId);
         notices = harness.turnItems(turn).filter((item) => item.type === "system_notice").length;

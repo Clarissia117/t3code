@@ -1,6 +1,7 @@
 import { assert, describe, it } from "@effect/vitest";
 
 import {
+  shouldIncludeDeviceInstructions,
   stripT3PromptInstructions,
   T3_CODE_BROWSER_TOOL_INSTRUCTIONS,
   T3_CODE_DEVICE_TOOL_INSTRUCTIONS,
@@ -61,6 +62,13 @@ describe("T3 device instructions", () => {
       );
     },
   );
+
+  it("includes device guidance only when a device is in use or the request mentions one", () => {
+    assert.isFalse(shouldIncludeDeviceInstructions(true, false, "Fix the login form."));
+    assert.isFalse(shouldIncludeDeviceInstructions(false, true, "Open the iOS Simulator."));
+    assert.isTrue(shouldIncludeDeviceInstructions(true, true, "Fix the login form."));
+    assert.isTrue(shouldIncludeDeviceInstructions(true, false, "Open the iOS Simulator."));
+  });
 
   it("send a provider's own guidance to a conversation that already had the rest", () => {
     const providerRun = (providerInstructionsDelivered: boolean) =>
@@ -125,7 +133,11 @@ describe("T3 device instructions", () => {
     });
     assert.include(withProxy, "including `delegate_task`");
     assert.include(withProxy, "tool_call({ name, arguments })");
-    assert.notInclude(t3AcpPromptWithInstructions({ prompt: "Hi.", state }), "tool_call(");
+    assert.notInclude(withProxy, "ACP fallback:");
+    const withoutProxy = t3AcpPromptWithInstructions({ prompt: "Hi.", state });
+    assert.notInclude(withoutProxy, "tool_call(");
+    assert.notInclude(withoutProxy, "Deferred T3 tools");
+    assert.include(withoutProxy, "ACP fallback:");
   });
 
   it("strips echoed T3 prompt-instruction envelopes without mangling normal prose", () => {

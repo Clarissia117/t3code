@@ -490,6 +490,7 @@ const recordScenario = Effect.fn("recordFxScenario")(function* (fixtureName: str
         runtimeInstructions: buildRuntimeInstructions({
           harness: "fx",
           model: variant.modelSelection.model,
+          pullRequestLinking: true,
         }),
       }),
       { type: "runtime_exit", status: closedCleanly ? "success" : "cancelled" } as const,

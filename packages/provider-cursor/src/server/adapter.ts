@@ -63,7 +63,10 @@ import {
   rewriteCursorSkillMentions,
 } from "./skills.ts";
 import { cursorWorkspaceMcpServers } from "./workspaceMcpServers.ts";
-import { t3OrchestrationPrompt } from "@t3tools/provider-core/server/orchestrationInstructions";
+import {
+  shouldIncludeDeviceInstructions,
+  t3OrchestrationPrompt,
+} from "@t3tools/provider-core/server/orchestrationInstructions";
 import { buildRuntimeInstructions } from "@t3tools/provider-core/server/runtimeInstructions";
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import { makeProviderFailure } from "@t3tools/provider-core/server/failure";
@@ -2969,6 +2972,7 @@ export const makeCursorAdapter = Effect.fn("makeCursorAdapter")(function* (
             harness: "Cursor",
             model: turnInput.modelSelection.model,
             runtimePolicy: turnInput.runtimePolicy,
+            pullRequestLinking: mcpServers !== undefined,
           });
           // Resend only on a new/compacted/rewound conversation or when the instructions change.
           const sendRuntimeInstructions = delivered.runtime !== runtimeInstructions;
@@ -3052,7 +3056,12 @@ export const makeCursorAdapter = Effect.fn("makeCursorAdapter")(function* (
                 ? undefined
                 : cursorMcpServers(mcpSession);
               const hasDeviceTools =
-                mcpServers !== undefined && mcpSession?.capabilities?.has("device") === true;
+                mcpServers !== undefined &&
+                shouldIncludeDeviceInstructions(
+                  mcpSession?.capabilities?.has("device") === true,
+                  mcpSession?.deviceInUse === undefined ? false : yield* mcpSession.deviceInUse,
+                  turnInput.message.text,
+                );
               const hasBrowserTools =
                 mcpServers !== undefined && mcpSession?.capabilities?.has("preview") === true;
               // A replay resends the stopped request as written, T3 instructions included.
