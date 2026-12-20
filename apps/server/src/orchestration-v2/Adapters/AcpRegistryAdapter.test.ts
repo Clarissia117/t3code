@@ -1685,6 +1685,141 @@ describe("AcpRegistryAdapter", () => {
     }).pipe(Effect.provide(layerTest)),
   );
 
+  it.effect("keeps Qoder CN alive for its post-settle background completion wake", () =>
+    Effect.gen(function* () {
+      const reg = yield* openRegistryHarness({
+        settings: {
+          source: "local",
+          commandPath: "C:\\Users\\Clarissa\\.qoder-cn\\bin\\qoderclicn\\qoderclicn.exe",
+          commandArgs: ["--acp"],
+        },
+        runtime: {
+          sessionId: "qoder-session",
+          initializeResult: defaultAcpInitializeResult({
+            protocolVersion: 1,
+            agentInfo: { name: "qoder-cli-cn", version: "1.2.1" },
+            agentCapabilities: { loadSession: true },
+          }),
+          onPrompt: emitPrompt(
+            u.bash("bg-bash", "sleep 8 && echo WAKE_PROBE_DONE", {
+              title: "Run background sleep probe",
+              rawInput: {
+                command: "sleep 8 && echo WAKE_PROBE_DONE",
+                description: "Run background sleep probe",
+                run_in_background: true,
+              },
+            }),
+            u.tool("bg-bash", {
+              status: "completed",
+              rawOutput:
+                "Command running in background with ID: b3wd66gqh. Output is being written to: C:\\Users\\Clarissa\\.qoder-cn\\logs\\tasks\\b3wd66gqh.output",
+            }),
+            u.chunk("已启动。"),
+          ),
+        },
+      });
+      assert.equal(reg.harness.session.idleTimeoutMs, 30 * 60_000);
+      assert.equal((yield* reg.thread.turn("test prompt")).terminal.status, "completed");
+      yield* emit(
+        reg.controller(),
+        {
+          sessionUpdate: "agent_thought_chunk",
+          content: { type: "text", text: "The background command finished. Reading its output." },
+        },
+        u.read(
+          "read-output",
+          "C:\\Users\\Clarissa\\.qoder-cn\\logs\\tasks\\b3wd66gqh.output",
+          "pending",
+        ),
+        u.read(
+          "read-output",
+          "C:\\Users\\Clarissa\\.qoder-cn\\logs\\tasks\\b3wd66gqh.output",
+          "in_progress",
+        ),
+        u.tool("read-output", {
+          status: "completed",
+          rawOutput: "WAKE_PROBE_DONE",
+        }),
+        u.chunk("后台命令已完成，输出为 WAKE_PROBE_DONE。"),
+      );
+      yield* Queue.take(reg.offered);
+      yield* reg.offers[0]!.dispatchIfCurrent!(Effect.void);
+      const cont = yield* reg.thread.startTurn("test prompt", reg.continuation);
+      yield* TestClock.adjust("10 seconds");
+      assert.equal((yield* cont.awaitTerminal()).status, "completed");
+      assert.include(reg.harness.assistantText(cont), "WAKE_PROBE_DONE");
+    }).pipe(Effect.provide(layerTest)),
+  );
+
+  it.effect("keeps WorkBuddy Code alive for its post-settle background completion wake", () =>
+    Effect.gen(function* () {
+      const reg = yield* openRegistryHarness({
+        settings: {
+          source: "local",
+          commandPath: "C:\\Program Files\\nodejs\\node.exe",
+          commandArgs: [
+            "C:\\Users\\Clarissa\\AppData\\Roaming\\npm\\node_modules\\@tencent-ai\\codebuddy-code\\dist\\codebuddy.js",
+            "--acp",
+          ],
+        },
+        runtime: {
+          sessionId: "workbuddy-session",
+          initializeResult: defaultAcpInitializeResult({
+            protocolVersion: 1,
+            agentCapabilities: { loadSession: true },
+          }),
+          onPrompt: emitPrompt(
+            u.bash("bg-bash", "sleep 8 && echo WAKE_PROBE_DONE", {
+              title: "Run background sleep probe",
+              rawInput: {
+                command: "sleep 8 && echo WAKE_PROBE_DONE",
+                description: "Run background sleep probe",
+                run_in_background: true,
+              },
+            }),
+            u.tool("bg-bash", {
+              status: "completed",
+              rawOutput:
+                "Status: Running in background with task_id: 1VnJgB\nReason: Launched directly in background (run_in_background=true).",
+            }),
+            u.chunk("已启动。"),
+          ),
+        },
+      });
+      assert.equal(reg.harness.session.idleTimeoutMs, 30 * 60_000);
+      assert.equal((yield* reg.thread.turn("test prompt")).terminal.status, "completed");
+      yield* emit(
+        reg.controller(),
+        u.info("background task", {
+          _meta: {
+            "codebuddy.ai/unsolicitedTurn": { requestId: "u1", reason: "background_drain" },
+          },
+        }),
+        {
+          sessionUpdate: "agent_thought_chunk",
+          content: { type: "text", text: "The background task finished. Reading its output." },
+        },
+        u.toolCall("task-output-1", {
+          title: "TaskOutput",
+          kind: "other",
+          status: "pending",
+          rawInput: { task_id: "1VnJgB", full: true },
+        }),
+        u.tool("task-output-1", {
+          status: "completed",
+          rawOutput: "Shell ID: 1VnJgB\nStatus: completed\nWAKE_PROBE_DONE",
+        }),
+        u.chunk("后台命令已完成，输出为 WAKE_PROBE_DONE。"),
+      );
+      yield* Queue.take(reg.offered);
+      yield* reg.offers[0]!.dispatchIfCurrent!(Effect.void);
+      const cont = yield* reg.thread.startTurn("test prompt", reg.continuation);
+      yield* TestClock.adjust("10 seconds");
+      assert.equal((yield* cont.awaitTerminal()).status, "completed");
+      assert.include(reg.harness.assistantText(cont), "WAKE_PROBE_DONE");
+    }).pipe(Effect.provide(layerTest)),
+  );
+
   it.effect("keeps Copilot's MCP and glob identity", () =>
     Effect.gen(function* () {
       const reg = yield* openRegistryHarness({

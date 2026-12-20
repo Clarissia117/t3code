@@ -188,6 +188,21 @@ const isHermes = (
   initializeResult: AcpSessionRuntime.AcpSessionRuntimeStartResult["initializeResult"],
 ) => initializeResult.agentInfo?.name === "hermes-agent";
 
+const ACP_REGISTRY_POST_SETTLE_IDLE_TIMEOUT_MS = 30 * 60_000;
+
+const isQoderAgent = (
+  initializeResult: AcpSessionRuntime.AcpSessionRuntimeStartResult["initializeResult"],
+) =>
+  initializeResult.agentInfo?.name === "qoder-cli-cn" ||
+  initializeResult.agentInfo?.name === "qoder-cli";
+
+const isWorkBuddyAgent = (
+  initializeResult: AcpSessionRuntime.AcpSessionRuntimeStartResult["initializeResult"],
+) =>
+  /^(?:workbuddy|workbuddy-code|codebuddy|codebuddy-code)$/i.test(
+    initializeResult.agentInfo?.name ?? "",
+  );
+
 export const makeAcpRegistryAdapter = Effect.fn("makeAcpRegistryAdapter")(function* (
   options: AcpRegistryAdapterOptions,
 ) {
@@ -207,6 +222,23 @@ export const makeAcpRegistryAdapter = Effect.fn("makeAcpRegistryAdapter")(functi
   const isOmp =
     options.settings.source === "local" &&
     /^omp(\.exe|\.cmd)?$/i.test(options.settings.commandPath.split(/[\\/]/).pop() ?? "");
+  const localCommandParts =
+    options.settings.source === "local"
+      ? [options.settings.commandPath, ...(options.settings.commandArgs ?? [])]
+      : [];
+  const isQoder =
+    registryAgentId === "qoder-cn" ||
+    registryAgentId === "qoder" ||
+    localCommandParts.some((part) => /(?:^|[\\/])qoderclicn(?:\.exe|\.cmd|\.bat)?$/i.test(part));
+  const isWorkBuddy =
+    registryAgentId === "workbuddy-code" ||
+    registryAgentId === "codebuddy-code" ||
+    localCommandParts.some(
+      (part) =>
+        /(?:^|[\\/])(?:workbuddy|workbuddy-code|codebuddy|codebuddy-code)(?:\.exe|\.cmd|\.bat|\.js)?$/i.test(
+          part,
+        ) || /@tencent-ai[\\/]codebuddy-code(?:[\\/]|$)/i.test(part),
+    );
   const isOpenCode =
     registryAgentId === "opencode" ||
     registryAgentId === "opencode-v2" ||
@@ -315,14 +347,28 @@ export const makeAcpRegistryAdapter = Effect.fn("makeAcpRegistryAdapter")(functi
           isProvisionalSubagentTool: isClaudeProvisionalSubagentTool,
         }
       : {}),
+    // Qoder CN and WorkBuddy Code finish background work after prompt settlement by streaming
+    // updates on the root session with no prompt open. Their ACP v1 sessions cannot report pending
+    // work to T3, so keep the agent alive long enough for those updates to wake a continuation run.
+    ...(isQoder || isWorkBuddy ? { idleTimeoutMs: ACP_REGISTRY_POST_SETTLE_IDLE_TIMEOUT_MS } : {}),
     // Hermes replies on the root session when a background process it started exits; no
     // prompt response follows, so the continuation ends on the deferred-finalize debounce.
     // Hermes is not in the public registry and may run through a wrapper, so only its
     // initialize reply identifies it. agy does the same and is known by its command.
     enablePostSettleContinuation: (initializeResult) =>
-      isAntigravityCli || isHermes(initializeResult),
+      isAntigravityCli ||
+      isHermes(initializeResult) ||
+      isQoder ||
+      isWorkBuddy ||
+      isQoderAgent(initializeResult) ||
+      isWorkBuddyAgent(initializeResult),
     deferFinalizeForBackgroundWork: (initializeResult) =>
-      isAntigravityCli || isHermes(initializeResult),
+      isAntigravityCli ||
+      isHermes(initializeResult) ||
+      isQoder ||
+      isWorkBuddy ||
+      isQoderAgent(initializeResult) ||
+      isWorkBuddyAgent(initializeResult),
     ...(isDevin
       ? {
           clientCapabilitiesMeta: {
