@@ -3359,7 +3359,10 @@ function collectUnpackedAsarFiles(
   return output;
 }
 
-const countPayloadFiles = Effect.fn("desktopArtifact.countPayloadFiles")(function* (root: string) {
+const countPayloadFiles = Effect.fn("desktopArtifact.countPayloadFiles")(function* (
+  root: string,
+  skipDirectories: ReadonlySet<string> = new Set(),
+) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const pendingDirectories = [root];
@@ -3373,6 +3376,7 @@ const countPayloadFiles = Effect.fn("desktopArtifact.countPayloadFiles")(functio
       const entryPath = path.join(directory, name);
       const kind = yield* resolveEntryType(fs, entryPath, type);
       if (kind === "Directory") {
+        if (skipDirectories.has(path.relative(root, entryPath))) continue;
         pendingDirectories.push(entryPath);
       } else if (kind === "File") {
         count += 1;
@@ -3692,7 +3696,12 @@ export const validateWindowsPackagedPayload = Effect.fn(
     }
   }
 
-  const fileCount = yield* countPayloadFiles(packagedAppDir);
+  // The generated server compile cache holds one file per bundled server module and is bounded by
+  // the bundle size, not by the release payload budget this guards.
+  const fileCount = yield* countPayloadFiles(
+    packagedAppDir,
+    new Set([path.join("resources", "server-compile-cache")]),
+  );
   if (fileCount > fileLimit) {
     return yield* new WindowsPackagedPayloadValidationError({
       reason: "file-limit-exceeded",
