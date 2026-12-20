@@ -8,7 +8,7 @@ const holds = new WeakMap<Electron.WebContents, Set<string>>();
  */
 export function holdBackgroundThrottlingOff(
   contents: Electron.WebContents,
-  reason: "frame-capture" | "thread-popouts",
+  reason: "frame-capture" | "thread-popouts" | "tray-hidden",
   held: boolean,
 ): void {
   const reasons = holds.get(contents) ?? new Set<string>();
@@ -16,4 +16,10 @@ export function holdBackgroundThrottlingOff(
   if (held) reasons.add(reason);
   else reasons.delete(reason);
   contents.setBackgroundThrottling(reasons.size === 0);
+}
+
+/** Re-enables throttling for a visible window unless a feature still holds it off. */
+export function resumeBackgroundThrottling(contents: Electron.WebContents): void {
+  if ((holds.get(contents)?.size ?? 0) > 0) return;
+  contents.setBackgroundThrottling(true);
 }

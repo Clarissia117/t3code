@@ -19,7 +19,10 @@ import { SidebarMenuButton, SidebarMenuItem } from "../ui/sidebar";
 
 function creditsProviderLabel(id: CreditsProviderId): string {
   // oxlint-disable-next-line t3code/no-untranslated-copy -- Product name shown as-is.
-  return id === "qoderCn" ? "Qoder CN" : "WorkBuddy";
+  if (id === "qoderCn") return "Qoder CN";
+  if (id === "workBuddy") return "WorkBuddy";
+  // oxlint-disable-next-line t3code/no-untranslated-copy -- Product name shown as-is.
+  return "Doubao";
 }
 
 function formatCreditsNumber(value: number): string {

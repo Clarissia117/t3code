@@ -143,6 +143,8 @@ export interface AcpSessionRuntimeOptions {
   readonly ownDescendantProcessGroups?: boolean;
   readonly processGroupPlatform?: NodeJS.Platform;
   readonly processGroupTerminationGrace?: Duration.Input;
+  /** Windows only: terminate just the provider root PID (`"root"`, default) or its whole tree (`"tree"`). */
+  readonly windowsProcessTreeMode?: "root" | "tree";
   readonly windowsProcessTreeTerminator?: (
     pid: number,
   ) => Effect.Effect<void, AcpProcessGroupTerminationError>;
@@ -944,17 +946,17 @@ function windowsTaskkillResultIsSuccess(exitCode: number, _output?: string): boo
 
 const terminateWindowsProcessTreeWithTaskkill = (
   pid: number,
+  terminateTree = false,
 ): Effect.Effect<void, AcpProcessGroupTerminationError, ChildProcessSpawner.ChildProcessSpawner> =>
   Effect.scoped(
     Effect.gen(function* () {
       const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
       const taskkill = yield* spawner.spawn(
-        ChildProcess.make(windowsSystem32Path(yield* HostProcess.Environment, "taskkill.exe"), [
-          "/PID",
-          String(pid),
-          "/T",
-          "/F",
-        ]),
+        ChildProcess.make(
+          windowsSystem32Path(yield* HostProcess.Environment, "taskkill.exe"),
+          ["/PID", String(pid), ...(terminateTree ? ["/T"] : []), "/F"],
+          { windowsHide: true },
+        ),
       );
       const outputFiber = yield* Stream.decodeText(taskkill.all).pipe(
         Stream.mkString,
@@ -1471,10 +1473,11 @@ export const make = Effect.fn("AcpSessionRuntime.make")(function* (
         ...(spawnEnvironment ? { env: spawnEnvironment } : {}),
         extendEnv: spawnExtendsEnv(options.spawn),
         // Windows `detached` gives the child its own console, which breaks stdio pipes through
-        // `.cmd` shims; taskkill /T cleans up the tree there without it.
+        // `.cmd` shims; taskkill cleans up the configured PIDs there without it.
         ...(options.ownDetachedProcessGroup === undefined
           ? {}
           : { detached: options.ownDetachedProcessGroup && hostPlatform !== "win32" }),
+        ...(hostPlatform === "win32" ? { windowsHide: true } : {}),
         shell: containedSpawnCommand.shell,
         // Without it, closing the runtime waits forever on an agent that ignores SIGTERM.
         forceKillAfter: "5 seconds",
@@ -1571,7 +1574,7 @@ export const make = Effect.fn("AcpSessionRuntime.make")(function* (
   const terminateWindowsProcessTree =
     options.windowsProcessTreeTerminator ??
     ((pid: number) =>
-      terminateWindowsProcessTreeWithTaskkill(pid).pipe(
+      terminateWindowsProcessTreeWithTaskkill(pid, options.windowsProcessTreeMode === "tree").pipe(
         Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
       ));
   const terminatePosixProcessTree = Effect.fn("AcpSessionRuntime.terminatePosixProcessTree")(
@@ -1642,9 +1645,7 @@ export const make = Effect.fn("AcpSessionRuntime.make")(function* (
   if (options.ownDetachedProcessGroup === true) {
     const forceTerminateOwnedProcessGroup =
       hostPlatform === "win32"
-        ? terminateWindowsProcessTreeWithTaskkill(Number(child.pid)).pipe(
-            Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
-          )
+        ? terminateWindowsProcessTree(Number(child.pid))
         : linuxCgroupLease !== undefined
           ? terminateLinuxCgroupLease(linuxCgroupLease)
           : options.ownDescendantProcessGroups === true

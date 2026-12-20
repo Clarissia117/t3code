@@ -62,6 +62,10 @@ export const AcpRegistrySettings = makeProviderSettingsSchema(
       Schema.withDecodingDefault(Effect.succeed([])),
       Schema.annotateKey({ providerSettingsForm: { hidden: true } }),
     ),
+    windowsProcessTreeMode: Schema.Literals(["root", "tree"]).pipe(
+      Schema.withDecodingDefault(Effect.succeed("root")),
+      Schema.annotateKey({ providerSettingsForm: { hidden: true } }),
+    ),
   },
   {
     order: ["source", "agentId", "commandPath", "authMethodId"],

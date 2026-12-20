@@ -288,6 +288,7 @@ export interface AcpAdapterRuntimeInput {
   readonly processEnvironment?: NodeJS.ProcessEnv;
   readonly resumeSessionId?: string;
   readonly interruptPromptOnCancel?: boolean;
+  readonly windowsProcessTreeMode?: "root" | "tree";
   readonly sessionMeta?: NonNullable<AcpSessionRuntime.AcpSessionRuntimeOptions["sessionMeta"]>;
   readonly clientCapabilities: EffectAcpSchema.InitializeRequest["clientCapabilities"];
   readonly clientInfo: AcpSessionRuntime.AcpSessionRuntimeOptions["clientInfo"];
@@ -509,6 +510,7 @@ export interface AcpAdapterFlavor {
     turnInput: ProviderAdapter.ProviderAdapterTurnInput,
   ) => Effect.Effect<string, never, ChildProcessSpawner.ChildProcessSpawner>;
   readonly driver: ProviderDriverKind;
+  readonly windowsProcessTreeMode?: "root" | "tree";
   readonly capabilities: OrchestrationV2ProviderCapabilities;
   readonly supportsNativeGoals?: Effect.Effect<boolean>;
   readonly clientCapabilitiesMeta?: NonNullable<
@@ -1294,6 +1296,20 @@ function acpMcpProcessEnvironment(
   };
 }
 
+function mergeMcpEnvironment(
+  overrides: ReadonlyArray<{ readonly name: string; readonly value: string }>,
+  inheritedEnvironment: NodeJS.ProcessEnv = process.env,
+): ReadonlyArray<{ readonly name: string; readonly value: string }> {
+  const merged = new Map<string, string>();
+  for (const [name, value] of Object.entries(inheritedEnvironment)) {
+    if (value !== undefined) merged.set(name, value);
+  }
+  for (const override of overrides) {
+    merged.set(override.name, override.value);
+  }
+  return [...merged].map(([name, value]) => ({ name, value }));
+}
+
 export function acpMcpContext(
   session: McpProviderSession.McpProviderSessionConfig | undefined,
   self: SelfInvocation,
@@ -1301,6 +1317,7 @@ export function acpMcpContext(
   deferMcpTools: boolean | "proxy" | undefined,
   callLauncher: string | undefined,
   resolveCommand: (server: string, command: string) => string = (_server, command) => command,
+  inheritedEnvironment: NodeJS.ProcessEnv = process.env,
 ): AcpMcpContext {
   if (session === undefined) {
     return { servers: [], acpServers: [], httpServers: [] };
@@ -1324,14 +1341,17 @@ export function acpMcpContext(
       name: server.name,
       command: self.command,
       args: [...selfInvocationArgs(self, ["acp-mcp-bridge"])],
-      env: [
-        { name: "ELECTRON_RUN_AS_NODE", value: "1" },
-        {
-          name: "T3_ACP_MCP_ENDPOINT",
-          value: server.transport.type === "http" ? server.transport.url : "",
-        },
-        { name: "T3_ACP_MCP_AUTHORIZATION", value: session.authorizationHeader },
-      ],
+      env: mergeMcpEnvironment(
+        [
+          { name: "ELECTRON_RUN_AS_NODE", value: "1" },
+          {
+            name: "T3_ACP_MCP_ENDPOINT",
+            value: server.transport.type === "http" ? server.transport.url : "",
+          },
+          { name: "T3_ACP_MCP_AUTHORIZATION", value: session.authorizationHeader },
+        ],
+        inheritedEnvironment,
+      ),
     })),
   ];
   // codex-acp 1.2.0 and pi-acp drop injected HTTP servers, so HTTP is opt-in per flavor.
@@ -1341,14 +1361,17 @@ export function acpMcpContext(
         name: "t3-code",
         command: self.command,
         args: [...selfInvocationArgs(self, ["acp-mcp-bridge"])],
-        env: [
-          { name: "ELECTRON_RUN_AS_NODE", value: "1" },
-          { name: "T3_ACP_MCP_ENDPOINT", value: session.endpoint },
-          { name: "T3_ACP_MCP_AUTHORIZATION", value: session.authorizationHeader },
-          ...(bridgeToolExposure === undefined
-            ? []
-            : [{ name: "T3_ACP_MCP_TOOL_EXPOSURE", value: bridgeToolExposure }]),
-        ],
+        env: mergeMcpEnvironment(
+          [
+            { name: "ELECTRON_RUN_AS_NODE", value: "1" },
+            { name: "T3_ACP_MCP_ENDPOINT", value: session.endpoint },
+            { name: "T3_ACP_MCP_AUTHORIZATION", value: session.authorizationHeader },
+            ...(bridgeToolExposure === undefined
+              ? []
+              : [{ name: "T3_ACP_MCP_TOOL_EXPOSURE", value: bridgeToolExposure }]),
+          ],
+          inheritedEnvironment,
+        ),
       },
       ...bridgedUserServers,
     ],
@@ -4076,6 +4099,9 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
               : { processEnvironment: mcpContext.processEnvironment }),
             ...(resumeSessionId === undefined ? {} : { resumeSessionId }),
             interruptPromptOnCancel: flavor.interruptPromptOnCancel ?? false,
+            ...(flavor.windowsProcessTreeMode === undefined
+              ? {}
+              : { windowsProcessTreeMode: flavor.windowsProcessTreeMode }),
             clientCapabilities: {
               fs: {
                 readTextFile: flavor.clientFileSystem !== undefined,

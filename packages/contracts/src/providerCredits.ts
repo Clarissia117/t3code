@@ -2,7 +2,7 @@ import * as Schema from "effect/Schema";
 
 import { IsoDateTime, TrimmedNonEmptyString } from "./baseSchemas.ts";
 
-export const CreditsProviderId = Schema.Literals(["qoderCn", "workBuddy"]);
+export const CreditsProviderId = Schema.Literals(["qoderCn", "workBuddy", "doubao"]);
 export type CreditsProviderId = typeof CreditsProviderId.Type;
 
 export const CreditsUnavailableReason = Schema.Literals([

@@ -161,6 +161,9 @@ function makeAcpRegistryRuntime(
       const context = yield* Layer.build(
         AcpSessionRuntime.layer({
           ...runtimeInput,
+          ...(options.settings.windowsProcessTreeMode === "tree"
+            ? { windowsProcessTreeMode: "tree" as const }
+            : {}),
           clientCapabilities: { ...runtimeInput.clientCapabilities, plan: {} },
           spawn:
             processEnvironment === undefined

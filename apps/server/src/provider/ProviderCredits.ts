@@ -10,6 +10,7 @@ import type {
   CreditsUnavailableReason,
 } from "@t3tools/contracts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
+import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
@@ -22,6 +23,7 @@ import * as Path from "effect/Path";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
 import { HttpClient, HttpClientRequest } from "effect/http";
+import * as SqlClient from "effect/sql/SqlClient";
 
 const REQUEST_TIMEOUT = Duration.seconds(20);
 const READ_RETRY_DELAY = Duration.millis(250);
@@ -35,6 +37,16 @@ const WORKBUDDY_BILLING_CN = "https://www.codebuddy.cn";
 const WORKBUDDY_BILLING_GLOBAL = "https://www.workbuddy.ai";
 const WORKBUDDY_METER_PATH = "/v2/billing/meter/get-user-resource";
 const WORKBUDDY_GLOBAL_METER_PATH = "/billing/meter/get-user-resource";
+
+const DOUBAO_OVERVIEW_URL =
+  "https://www.doubao.com/alice/commerce/sale/subscription/overview/?" +
+  "version_code=20800&language=zh&device_platform=web&doubao_device_platform=web" +
+  "&aid=497858&real_aid=497858&pkg_type=release_version&region=CN&sys_region=CN" +
+  "&samantha_web=1&web_platform=browser&use-olympus-account=1";
+const DOUBAO_USER_AGENT =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36";
+const DOUBAO_SESSION_COOKIE = "sessionid";
+const CHROMIUM_EPOCH_OFFSET_MS = 11_644_473_600_000;
 
 export class ProviderCredits extends Context.Service<
   ProviderCredits,
@@ -82,7 +94,7 @@ function numberValue(value: unknown): number | undefined {
   if (typeof value === "string") {
     const trimmed = value.trim();
     if (trimmed.length === 0) return undefined;
-    const parsed = Number(trimmed);
+    const parsed = Number(trimmed.replace(/,/g, ""));
     return Number.isFinite(parsed) ? parsed : undefined;
   }
   return undefined;
@@ -278,6 +290,166 @@ function parseQoderUsage(payload: unknown): CreditsAccount {
     used: Math.max(used, total - remaining),
     unit,
     expiresAt: isoTimestamp(root.expiresAt ?? topLevelExpiry),
+  });
+}
+
+function isDoubaoHost(host: string): boolean {
+  const bare = host.toLowerCase().replace(/^\./, "");
+  return bare === "doubao.com" || bare.endsWith(".doubao.com");
+}
+
+function normalizeDoubaoCookie(raw: string): string | undefined {
+  const trimmed = raw
+    .trim()
+    .replace(/^cookie\s*:\s*/i, "")
+    .replace(/[\r\n]+/g, " ")
+    .trim();
+  return trimmed.length === 0 ? undefined : trimmed;
+}
+
+interface DoubaoBrowserCookieRow {
+  readonly host_key: string;
+  readonly name: string;
+  readonly value: string;
+  readonly encrypted_hex: string;
+  readonly expires_utc: number;
+}
+
+const DoubaoBrowserCookieRowSchema = Schema.Struct({
+  host_key: Schema.String,
+  name: Schema.String,
+  value: Schema.String,
+  encrypted_hex: Schema.String,
+  expires_utc: Schema.Number,
+});
+const decodeDoubaoBrowserCookieRows = Schema.decodeUnknownEffect(
+  Schema.Array(DoubaoBrowserCookieRowSchema),
+);
+
+function decryptDoubaoCookieValue(
+  key: Uint8Array,
+  encrypted: Uint8Array,
+  schemaVersion: number,
+): string | undefined {
+  const raw = Buffer.from(encrypted);
+  if (raw.length < 3 + 12 + 16) return undefined;
+  if (raw.subarray(0, 3).toString("latin1") !== "v10") return undefined;
+  try {
+    const payload = raw.subarray(3);
+    const nonce = payload.subarray(0, 12);
+    const sealed = payload.subarray(12);
+    const decipher = NodeCrypto.createDecipheriv("aes-256-gcm", Buffer.from(key), nonce);
+    decipher.setAuthTag(sealed.subarray(sealed.length - 16));
+    const plain = Buffer.concat([
+      decipher.update(sealed.subarray(0, sealed.length - 16)),
+      decipher.final(),
+    ]);
+    const value = schemaVersion >= 24 && plain.length >= 32 ? plain.subarray(32) : plain;
+    return value.toString("utf8");
+  } catch {
+    return undefined;
+  }
+}
+
+function extractDoubaoCookie(
+  rows: ReadonlyArray<DoubaoBrowserCookieRow>,
+  key: Uint8Array,
+  schemaVersion: number,
+  nowMs: number,
+): { readonly cookie?: string; readonly decryptFailed: boolean } {
+  const byName = new Map<string, { readonly host: string; readonly value: string }>();
+  let decryptFailed = false;
+  for (const row of rows) {
+    if (!isDoubaoHost(row.host_key)) continue;
+    const expiresAt = row.expires_utc > 0 ? row.expires_utc - CHROMIUM_EPOCH_OFFSET_MS : 0;
+    if (expiresAt > 0 && expiresAt <= nowMs) continue;
+    let value = row.value;
+    if (value.length === 0 && row.encrypted_hex.length > 0) {
+      const decrypted = decryptDoubaoCookieValue(
+        key,
+        Buffer.from(row.encrypted_hex, "hex"),
+        schemaVersion,
+      );
+      if (decrypted === undefined) {
+        decryptFailed = true;
+        continue;
+      }
+      value = decrypted;
+    }
+    if (value.length === 0) continue;
+    const previous = byName.get(row.name);
+    if (previous === undefined || row.host_key.length > previous.host.length) {
+      byName.set(row.name, { host: row.host_key, value });
+    }
+  }
+  if (!byName.has(DOUBAO_SESSION_COOKIE)) return { decryptFailed };
+  const cookie = [...byName]
+    .map(([name, entry]) => `${name}=${entry.value.replace(/[\r\n]+/g, "")}`)
+    .join("; ");
+  return { cookie, decryptFailed };
+}
+
+function parseDoubaoUsage(payload: unknown, nowMs: number): CreditsAccount {
+  if (!isRecord(payload)) {
+    return unavailableAccount("doubao", "requestFailed", "invalid response");
+  }
+  const code = numberValue(payload.code);
+  if (code !== undefined && code !== 0) {
+    return unavailableAccount("doubao", "requestFailed", `Code ${code}`);
+  }
+  const data = isRecord(payload.data) ? payload.data : undefined;
+  if (data === undefined) {
+    return unavailableAccount("doubao", "requestFailed", "invalid response");
+  }
+  const overview = isRecord(data.quota_balance_overview) ? data.quota_balance_overview : undefined;
+  const remaining = numberValue(overview?.total_remaining_amount);
+  if (remaining === undefined || remaining < 0) {
+    return unavailableAccount("doubao", "requestFailed", "invalid response");
+  }
+  let total = 0;
+  let used = 0;
+  let earliestExpiryMs: number | undefined;
+  const addSection = (section: unknown) => {
+    if (!isRecord(section) || !Array.isArray(section.window_limit_groups)) return;
+    for (const group of section.window_limit_groups) {
+      if (!isRecord(group) || !Array.isArray(group.window_limits)) continue;
+      for (const window of group.window_limits) {
+        if (!isRecord(window)) continue;
+        const windowTotal = numberValue(window.total_amount);
+        const windowUsed = numberValue(window.used_amount);
+        if (windowTotal === undefined && windowUsed === undefined) continue;
+        const groupTotal = Math.max(0, windowTotal ?? 0);
+        const groupUsed = Math.max(0, windowUsed ?? 0);
+        total += groupTotal;
+        used += groupUsed;
+        if (groupTotal > groupUsed) {
+          const endMs = numberValue(window.end_time);
+          if (
+            endMs !== undefined &&
+            endMs > nowMs &&
+            (earliestExpiryMs === undefined || endMs < earliestExpiryMs)
+          ) {
+            earliestExpiryMs = endMs;
+          }
+        }
+      }
+    }
+  };
+  addSection(data.window_limit_section);
+  addSection(data.incentive_quota_section);
+  addSection(data.enterprise_window_limit_section);
+  if (total <= 0) {
+    total = remaining;
+  } else {
+    total = Math.max(total, remaining);
+    used = Math.max(used, total - remaining);
+  }
+  return availableAccount("doubao", {
+    remaining,
+    total,
+    used,
+    unit: "credits",
+    expiresAt: earliestExpiryMs === undefined ? undefined : isoTimestamp(earliestExpiryMs),
   });
 }
 
@@ -582,11 +754,220 @@ const make = Effect.fn("ProviderCredits.make")(function* () {
     return parseQoderUsage(outcome.payload);
   });
 
+  const doubaoUserDataDirs = () => {
+    const override = textValue(environment.DOUBAO_USER_DATA_DIR);
+    if (override !== undefined) {
+      return override
+        .split(platform === "win32" ? ";" : ":")
+        .map((entry) => entry.trim())
+        .filter((entry) => entry.length > 0);
+    }
+    const local = textValue(environment.LOCALAPPDATA) ?? path.join(home, "AppData", "Local");
+    const roaming = textValue(environment.APPDATA) ?? path.join(home, "AppData", "Roaming");
+    return [
+      path.join(local, "DoubaoWork", "User Data"),
+      path.join(local, "Doubao", "User Data"),
+      path.join(local, "DoubaoApp", "User Data"),
+      path.join(roaming, "DoubaoWork"),
+      path.join(roaming, "Doubao"),
+      path.join(local, "Google", "Chrome", "User Data"),
+      path.join(local, "Microsoft", "Edge", "User Data"),
+      path.join(local, "Chromium", "User Data"),
+      path.join(local, "BraveSoftware", "Brave-Browser", "User Data"),
+    ];
+  };
+
+  const findDoubaoLocalState = Effect.fn("ProviderCredits.findDoubaoLocalState")(function* (
+    root: string,
+  ) {
+    for (const candidate of [
+      path.join(root, "Local State"),
+      path.join(path.dirname(root), "Local State"),
+    ]) {
+      if (yield* fs.exists(candidate).pipe(Effect.orElseSucceed(() => false))) {
+        return candidate;
+      }
+    }
+    return undefined;
+  });
+
+  const listDoubaoProfileCookiePaths = Effect.fn("ProviderCredits.listDoubaoProfileCookiePaths")(
+    function* (root: string) {
+      const entries = yield* fs
+        .readDirectory(root)
+        .pipe(Effect.orElseSucceed(() => [] as Array<string>));
+      const profiles = entries.filter((name) => name === "Default" || name.startsWith("Profile "));
+      const candidates = [
+        path.join(root, "Network", "Cookies"),
+        path.join(root, "Cookies"),
+        ...profiles.flatMap((profile) => [
+          path.join(root, profile, "Network", "Cookies"),
+          path.join(root, profile, "Cookies"),
+        ]),
+      ];
+      const seen = new Set<string>();
+      const found: Array<{ readonly path: string; readonly mtime: number }> = [];
+      for (const candidate of candidates) {
+        if (seen.has(candidate)) continue;
+        seen.add(candidate);
+        if (!(yield* fs.exists(candidate).pipe(Effect.orElseSucceed(() => false)))) continue;
+        const stat = yield* fs.stat(candidate).pipe(Effect.result);
+        const mtime = Result.isSuccess(stat)
+          ? (Option.getOrUndefined(stat.success.mtime)?.getTime() ?? 0)
+          : 0;
+        found.push({ path: candidate, mtime });
+      }
+      return found.sort((left, right) => right.mtime - left.mtime).map((entry) => entry.path);
+    },
+  );
+
+  const readDoubaoLocalStateKey = Effect.fn("ProviderCredits.readDoubaoLocalStateKey")(function* (
+    localStatePath: string,
+  ) {
+    const stateText = yield* fs.readFileString(localStatePath).pipe(Effect.result);
+    if (Result.isFailure(stateText)) return null;
+    const parsed = yield* parseJsonText(stateText.success).pipe(Effect.result);
+    if (
+      Result.isFailure(parsed) ||
+      !isRecord(parsed.success) ||
+      !isRecord(parsed.success.os_crypt)
+    ) {
+      return null;
+    }
+    const encryptedKey = textValue(parsed.success.os_crypt.encrypted_key);
+    if (encryptedKey === undefined) return null;
+    const keyBlob = Buffer.from(encryptedKey, "base64");
+    if (keyBlob.length <= 5 || keyBlob.subarray(0, 5).toString("utf8") !== "DPAPI") {
+      return null;
+    }
+    const keyPayload = keyBlob.subarray(5).toString("base64");
+    if (!/^[A-Za-z0-9+/]+={0,2}$/.test(keyPayload)) return null;
+    const key = yield* unprotectDpapi(keyPayload).pipe(Effect.result);
+    if (Result.isFailure(key) || key.success.length !== 32) return null;
+    return key.success;
+  });
+
+  const readDoubaoCookieRows = Effect.fn("ProviderCredits.readDoubaoCookieRows")(function* (
+    cookiePath: string,
+  ) {
+    return yield* Effect.scoped(
+      Effect.gen(function* () {
+        const directory = yield* fs.makeTempDirectoryScoped({
+          prefix: "t3code-doubao-cookies-",
+        });
+        const target = path.join(directory, "Cookies");
+        yield* fs.copyFile(cookiePath, target);
+        const walPath = `${cookiePath}-wal`;
+        if (yield* fs.exists(walPath).pipe(Effect.orElseSucceed(() => false))) {
+          yield* fs.copyFile(walPath, `${target}-wal`).pipe(Effect.ignore);
+        }
+        return yield* Effect.gen(function* () {
+          const sql = yield* SqlClient.SqlClient;
+          const tables =
+            yield* sql`select 1 from sqlite_master where type = 'table' and name = 'cookies'`;
+          if (tables.length === 0) {
+            return {
+              rows: [] as ReadonlyArray<DoubaoBrowserCookieRow>,
+              schemaVersion: 0,
+            };
+          }
+          const versionRows = yield* sql`select value from meta where key = 'version' limit 1`;
+          const versionRow = versionRows[0];
+          const schemaVersion = isRecord(versionRow) ? (numberValue(versionRow.value) ?? 0) : 0;
+          const rawRows =
+            yield* sql`select host_key, coalesce(name, '') as name, coalesce(value, '') as value, coalesce(hex(encrypted_value), '') as encrypted_hex, expires_utc / 1000 as expires_utc from cookies where host_key like '%doubao%'`;
+          const rows = yield* decodeDoubaoBrowserCookieRows(rawRows);
+          return { rows, schemaVersion };
+        }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: target, readonly: true })));
+      }),
+    );
+  });
+
+  const resolveDoubaoCookie = Effect.fn("ProviderCredits.resolveDoubaoCookie")(function* () {
+    const envCookie = normalizeDoubaoCookie(textValue(environment.DOUBAO_COOKIE) ?? "");
+    if (envCookie !== undefined) {
+      return { ok: true, value: envCookie } satisfies CredentialOutcome<string>;
+    }
+    if (platform !== "win32") {
+      return {
+        ok: false,
+        reason: "unsupportedPlatform",
+      } satisfies CredentialOutcome<string>;
+    }
+    const nowMs = yield* Clock.currentTimeMillis;
+    let sawCredentialError = false;
+    for (const root of doubaoUserDataDirs()) {
+      const rootExists = yield* fs.exists(root).pipe(Effect.orElseSucceed(() => false));
+      if (!rootExists) continue;
+      const cookiePaths = yield* listDoubaoProfileCookiePaths(root);
+      if (cookiePaths.length === 0) continue;
+      const localStatePath = yield* findDoubaoLocalState(root);
+      const key =
+        localStatePath === undefined ? null : yield* readDoubaoLocalStateKey(localStatePath);
+      if (key === null) {
+        sawCredentialError = true;
+        continue;
+      }
+      for (const cookiePath of cookiePaths) {
+        const rowsResult = yield* readDoubaoCookieRows(cookiePath).pipe(Effect.result);
+        if (Result.isFailure(rowsResult)) {
+          sawCredentialError = true;
+          continue;
+        }
+        const extracted = extractDoubaoCookie(
+          rowsResult.success.rows,
+          key,
+          rowsResult.success.schemaVersion,
+          nowMs,
+        );
+        if (extracted.decryptFailed) sawCredentialError = true;
+        if (extracted.cookie !== undefined) {
+          return { ok: true, value: extracted.cookie } satisfies CredentialOutcome<string>;
+        }
+      }
+    }
+    return {
+      ok: false,
+      reason: sawCredentialError ? "credentialError" : "notSignedIn",
+    } satisfies CredentialOutcome<string>;
+  });
+
+  const fetchDoubaoAccount = Effect.fn("ProviderCredits.fetchDoubaoAccount")(function* () {
+    const credential = yield* resolveDoubaoCookie();
+    if (!credential.ok) return unavailableAccount("doubao", credential.reason);
+    const request = HttpClientRequest.post(DOUBAO_OVERVIEW_URL).pipe(
+      HttpClientRequest.setHeaders({
+        accept: "application/json, text/plain, */*",
+        "accept-language": "zh-CN,zh;q=0.9",
+        "content-type": "application/json",
+        origin: "https://www.doubao.com",
+        referer: "https://www.doubao.com/",
+        "user-agent": DOUBAO_USER_AGENT,
+        cookie: credential.value,
+      }),
+      HttpClientRequest.bodyJsonUnsafe({ product_line: "membership" }),
+    );
+    const outcome = yield* requestJson(request);
+    if (outcome.kind === "unauthorized") return unavailableAccount("doubao", "unauthorized");
+    if (outcome.kind === "timeout") {
+      return unavailableAccount("doubao", "requestFailed", "timeout");
+    }
+    if (outcome.kind === "network") {
+      return unavailableAccount("doubao", "requestFailed", "network");
+    }
+    if (outcome.kind === "http") {
+      return unavailableAccount("doubao", "requestFailed", `HTTP ${outcome.status}`);
+    }
+    const nowMs = yield* Clock.currentTimeMillis;
+    return parseDoubaoUsage(outcome.payload, nowMs);
+  });
+
   return ProviderCredits.of({
     snapshot: Effect.gen(function* () {
-      const accounts = yield* Effect.all([fetchQoderAccount(), fetchWorkBuddyAccount()], {
-        concurrency: 2,
-      });
+      const accounts = yield* Effect.all(
+        [fetchQoderAccount(), fetchWorkBuddyAccount(), fetchDoubaoAccount()],
+        { concurrency: 3 },
+      );
       const checkedAt = DateTime.formatIso(DateTime.makeUnsafe(yield* Clock.currentTimeMillis));
       return { checkedAt, accounts };
     }).pipe(
@@ -598,6 +979,7 @@ const make = Effect.fn("ProviderCredits.make")(function* () {
             accounts: [
               unavailableAccount("qoderCn", "requestFailed", "internal error"),
               unavailableAccount("workBuddy", "requestFailed", "internal error"),
+              unavailableAccount("doubao", "requestFailed", "internal error"),
             ],
           };
         }),

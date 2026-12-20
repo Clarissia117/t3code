@@ -56,7 +56,7 @@ import { makeQuitShortcutHandler } from "./QuitHold.ts";
 import { copyContextMenuImage } from "./ContextMenuImage.ts";
 import { installMainWindowRemoteRequestHeaderPolicy } from "./RemoteRequestHeaders.ts";
 import { resolveSpellCheckerLanguages } from "./SpellCheckerLanguages.ts";
-import { holdBackgroundThrottlingOff } from "./backgroundThrottling.ts";
+import { holdBackgroundThrottlingOff, resumeBackgroundThrottling } from "./backgroundThrottling.ts";
 
 const WINDOWS_TITLEBAR_HEIGHT = 40;
 
@@ -452,9 +452,12 @@ export const make = Effect.gen(function* () {
 
   const hideToTray = (window: Electron.BrowserWindow) => {
     if (!tray || window.isDestroyed() || typeof window.hide !== "function") return;
+    // Chromium freezes throttled hidden renderers; a long tray stay must not leave one stalled.
+    holdBackgroundThrottlingOff(window.webContents, "tray-hidden", true);
     try {
       window.hide();
     } catch (cause) {
+      holdBackgroundThrottlingOff(window.webContents, "tray-hidden", false);
       void runFork(logWindowWarning("failed to hide main window to tray", { cause }));
     }
   };
@@ -462,7 +465,17 @@ export const make = Effect.gen(function* () {
   const showTrayWindow = () => {
     const window = trayWindow;
     if (window === null || window.isDestroyed()) return;
-    void runFork(revealMain(window));
+    void runFork(
+      revealMain(window).pipe(
+        Effect.ensuring(
+          Effect.sync(() => {
+            if (!window.isDestroyed() && window.isVisible()) {
+              holdBackgroundThrottlingOff(window.webContents, "tray-hidden", false);
+            }
+          }),
+        ),
+      ),
+    );
   };
 
   const ensureTray = (
@@ -1131,6 +1144,11 @@ export const make = Effect.gen(function* () {
     });
     window.on("resize", scheduleBoundsPersist);
     window.on("move", scheduleBoundsPersist);
+    window.on("show", () => {
+      if (!window.isDestroyed()) {
+        holdBackgroundThrottlingOff(window.webContents, "tray-hidden", false);
+      }
+    });
     window.on("maximize", scheduleBoundsPersist);
     window.on("unmaximize", scheduleBoundsPersist);
     window.on("close", (event) => {
@@ -1314,7 +1332,7 @@ export const make = Effect.gen(function* () {
         return;
       firstRevealComplete = true;
       pendingMainReveals.delete(window);
-      window.webContents.setBackgroundThrottling(true);
+      resumeBackgroundThrottling(window.webContents);
       if (persistedSettings.mainWindowMaximized) window.maximize();
       yield* electronWindow.reveal(window);
       yield* dismissConnectingSplash;
