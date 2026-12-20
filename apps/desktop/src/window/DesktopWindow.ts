@@ -483,7 +483,7 @@ export const make = Effect.gen(function* () {
     iconPaths: DesktopAssets.DesktopIconPaths,
   ): boolean => {
     if (environment.platform === "darwin") return false;
-    // Tests stub electron without native Tray/Menu; leave minimize behavior unchanged there.
+    // Tests stub electron without native Tray/Menu; leave close-to-tray behavior unchanged there.
     if (
       typeof Electron.Tray !== "function" ||
       typeof Electron.Menu?.buildFromTemplate !== "function"
@@ -1163,11 +1163,7 @@ export const make = Effect.gen(function* () {
       }
       runFork(flushBoundsPersist);
     });
-    if (ensureTray(window, iconPaths)) {
-      window.on("minimize", () => {
-        hideToTray(window);
-      });
-    }
+    ensureTray(window, iconPaths);
 
     if (environment.platform === "darwin") {
       // Mouse drivers can deliver Back/Forward as macOS swipe gestures instead of buttons.
