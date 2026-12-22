@@ -516,6 +516,59 @@ describe("acpRegistrySnapshotReadiness", () => {
     expect(liveSelected.models.find((m) => m.slug === "qmodel")?.isDefault).toBe(true);
     expect(liveSelected.models.find((m) => m.slug === "auto")?.isDefault).not.toBe(true);
   });
+
+  it("derives credit multiplier badges from ACP descriptions when names lack a suffix", () => {
+    const provider = providerWithModels(
+      [
+        {
+          id: "kmodel",
+          name: "Kimi-K3.2-Flash",
+          description: "Reasoning · Vision · New · 0.10x Credit",
+        },
+        {
+          id: "kmodel_latest",
+          name: "Kimi-K3.1-Pro（×1.00）",
+          description: "Reasoning · Vision · New · 1.00x Credit",
+        },
+        {
+          id: "free",
+          name: "Free Model",
+          description: "Reasoning · Free",
+        },
+        {
+          id: "prose",
+          name: "Prose Model",
+          description: "Includes 0.50x Credit in prose",
+        },
+      ],
+      "kmodel",
+    );
+
+    expect(provider.models.map((m) => m.name)).toEqual([
+      "Kimi-K3.2-Flash（×0.10）",
+      "Kimi-K3.1-Pro（×1.00）",
+      "Free Model（免费）",
+      "Prose Model",
+    ]);
+
+    const live = applyAcpRegistryLiveConfiguration(
+      provider,
+      {
+        models: [
+          {
+            id: "kmodel",
+            name: "Kimi-K3.2-Flash",
+            description: "Reasoning · Vision · New · 0.10x Credit",
+          },
+        ],
+        currentModelId: "kmodel",
+        configOptions: [],
+        modelsFromModelSelect: true,
+      },
+      [],
+    );
+    expect(live.models.find((m) => m.slug === "kmodel")?.name).toBe("Kimi-K3.2-Flash（×0.10）");
+  });
 });
 
 describe("acpRegistryProbeTtlMs", () => {

@@ -175,6 +175,25 @@ const MAINTENANCE = makeManualOnlyProviderMaintenanceCapabilities({
   packageName: null,
 });
 
+const MODEL_NAME_MULTIPLIER_SUFFIX = /(?:\s*[（(]\s*(?:×\s*[0-9]+(?:\.[0-9]+)?|免费)\s*[）)])\s*$/u;
+
+// Qoder advertises credit multipliers in the ACP description while most of its
+// model names carry the `（×N.NN）` suffix the picker parses. Normalize both to
+// the name suffix so models like Kimi-K3.2-Flash still show a multiplier badge.
+function acpRegistryModelDisplayName(
+  model: Pick<AcpRegistryProbeModel, "name" | "description">,
+): string {
+  if (MODEL_NAME_MULTIPLIER_SUFFIX.test(model.name)) return model.name;
+  const descriptionParts = model.description?.split("·").map((part) => part.trim()) ?? [];
+  for (const part of descriptionParts) {
+    const match = /^([0-9]+(?:\.[0-9]+)?)x Credit$/u.exec(part);
+    if (match?.[1] !== undefined) {
+      return `${model.name}（×${match[1]}）`;
+    }
+  }
+  return descriptionParts.includes("Free") ? `${model.name}（免费）` : model.name;
+}
+
 function modelsFromDiscovery(
   discovery:
     | Pick<
@@ -227,7 +246,7 @@ function modelsFromDiscovery(
         ]
       : discovered.map((model) => ({
           slug: model.id,
-          name: model.name,
+          name: acpRegistryModelDisplayName(model),
           isCustom: false,
           ...(model.id === discovery?.currentModelId ? { isDefault: true } : {}),
           capabilities: capabilitiesFor(model),
