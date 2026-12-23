@@ -1023,6 +1023,24 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("caffeinate sleep prevent stay awake power laptop lid inhibit")],
   },
   {
+    id: "ssh-relay",
+    title: msg("SSH relay"),
+    to: "/settings/maintenance",
+    scope: "environment-defaults",
+    searchTerms: [
+      msg("reverse ssh tunnel remote access relay keepalive reconnect vps port forward"),
+    ],
+  },
+  {
+    id: "ssh-relay-connection",
+    title: msg("Connection"),
+    to: "/settings/maintenance",
+    scope: "environment-defaults",
+    searchTerms: [
+      msg("ssh relay server host port user identity key file remote bind address remote port"),
+    ],
+  },
+  {
     id: "background-activity",
     title: msg("Background activity"),
     to: "/settings/maintenance",

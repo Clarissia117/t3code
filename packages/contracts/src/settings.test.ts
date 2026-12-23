@@ -77,6 +77,32 @@ describe("storage cleanup settings", () => {
   });
 });
 
+describe("SSH relay settings", () => {
+  it("defaults to the local relay configuration for existing installations", () => {
+    expect(decodeServerSettings({}).sshRelay).toEqual({
+      enabled: true,
+      host: "47.98.193.34",
+      port: 22,
+      user: "root",
+      identityFile: "~/.ssh/t3_relay_ed25519",
+      remoteBindHost: "127.0.0.1",
+      remotePort: 13773,
+    });
+  });
+
+  it("decodes partial overrides and rejects invalid field types", () => {
+    expect(decodeServerSettings({ sshRelay: { enabled: false } }).sshRelay).toEqual({
+      ...decodeServerSettings({}).sshRelay,
+      enabled: false,
+    });
+    expect(decodeServerSettingsPatch({ sshRelay: { remotePort: 2222 } })).toEqual({
+      sshRelay: { remotePort: 2222 },
+    });
+    expect(() => decodeServerSettings({ sshRelay: { port: "22" } })).toThrow();
+    expect(() => decodeServerSettingsPatch({ sshRelay: { enabled: "yes" } })).toThrow();
+  });
+});
+
 describe("ServerSettings secret providers", () => {
   it("stores a provider environment secret reference in a layout older builds still decode", () => {
     const providerInstances = (secret: unknown) => ({

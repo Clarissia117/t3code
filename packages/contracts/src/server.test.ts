@@ -640,6 +640,7 @@ describe("SERVER_SETTINGS_DEFAULTS_DIGEST", () => {
         "cloudSpeechCredentials",
         "observability",
         "sourceControlWritingStyle",
+        "sshRelay",
         "storageCleanup",
       ],
       legacy: [
@@ -700,6 +701,11 @@ describe("sparse ServerSettings wire encoding", () => {
         ...DEFAULT_SERVER_SETTINGS.sourceControlWritingStyle,
         mode: "conventional_commits" as const,
       },
+      sshRelay: {
+        ...DEFAULT_SERVER_SETTINGS.sshRelay,
+        enabled: false,
+        remotePort: 2222,
+      },
       backgroundActivity: {
         schemaVersion: 1 as const,
         profile: "performance" as const,
@@ -754,6 +760,7 @@ describe("sparse ServerSettings wire encoding", () => {
     expect(sparseCustom.observability).toEqual({
       otlpTracesUrl: "https://collector.example.test/v1/traces",
     });
+    expect(sparseCustom.sshRelay).toEqual({ enabled: false, remotePort: 2222 });
 
     const roundTripped = decodeSparseServerSettings(JSON.parse(JSON.stringify(sparseCustom)));
     expect(roundTripped).toEqual(customSettings);
@@ -786,18 +793,27 @@ describe("sparse ServerSettings wire encoding", () => {
     expect(editPatch).toEqual({ set: { defaultAutoPull: true } });
     expect(applyServerSettingsWirePatch(initial, editPatch)).toEqual(edited);
 
-    const resetBack = {
+    const withRelay = {
       ...edited,
+      sshRelay: { ...DEFAULT_SERVER_SETTINGS.sshRelay, remotePort: 2222 },
+    };
+    const relayPatch = diffServerSettingsWire(edited, withRelay);
+    expect(relayPatch).toEqual({ set: { sshRelay: { remotePort: 2222 } } });
+    expect(applyServerSettingsWirePatch(edited, relayPatch)).toEqual(withRelay);
+
+    const resetBack = {
+      ...withRelay,
       defaultAutoPull: false,
       worktreesDirectory: "",
       storageCleanup: { ...DEFAULT_SERVER_SETTINGS.storageCleanup },
+      sshRelay: { ...DEFAULT_SERVER_SETTINGS.sshRelay },
     };
-    const resetPatch = diffServerSettingsWire(edited, resetBack);
+    const resetPatch = diffServerSettingsWire(withRelay, resetBack);
     expect(resetPatch.set).toEqual({});
     expect(new Set(resetPatch.reset)).toEqual(
-      new Set(["defaultAutoPull", "worktreesDirectory", "storageCleanup"]),
+      new Set(["defaultAutoPull", "worktreesDirectory", "storageCleanup", "sshRelay"]),
     );
-    expect(applyServerSettingsWirePatch(edited, resetPatch)).toEqual(resetBack);
+    expect(applyServerSettingsWirePatch(withRelay, resetPatch)).toEqual(resetBack);
   });
 
   it("encodes ServerSettingsUpdateResult sparsely only when opted in and decodes both forms", () => {

@@ -116,6 +116,20 @@ describe("serverSettings helpers", () => {
     });
   });
 
+  it("updates one SSH relay field without replacing the other relay settings", () => {
+    const configured = applyServerSettingsPatch(DEFAULT_SERVER_SETTINGS, {
+      sshRelay: { host: "relay.example.test", remotePort: 2222 },
+    });
+    expect(configured.sshRelay).toEqual({
+      ...DEFAULT_SERVER_SETTINGS.sshRelay,
+      host: "relay.example.test",
+      remotePort: 2222,
+    });
+    expect(applyServerSettingsPatch(configured, { sshRelay: { enabled: false } }).sshRelay).toEqual(
+      { ...configured.sshRelay, enabled: false },
+    );
+  });
+
   it("keeps a source control host's saved tokens when a patch sets another host's token", () => {
     const reference = { provider: "vault", reference: "github/token" };
     const saved = applyServerSettingsPatch(DEFAULT_SERVER_SETTINGS, {

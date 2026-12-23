@@ -1479,6 +1479,21 @@ export function codexMcpToolApprovalKey(approval: CodexMcpToolApproval): string 
   return JSON.stringify([approval.projectId, approval.instanceId, approval.server, approval.tool]);
 }
 
+/** Reverse SSH tunnel that republishes this machine's local server on a remote host. */
+export const SshRelaySettings = Schema.Struct({
+  enabled: Schema.Boolean.pipe(Schema.withDecodingDefaultKey(Effect.succeed(true))),
+  host: TrimmedString.pipe(Schema.withDecodingDefaultKey(Effect.succeed("47.98.193.34"))),
+  port: Schema.Int.pipe(Schema.withDecodingDefaultKey(Effect.succeed(22))),
+  user: TrimmedString.pipe(Schema.withDecodingDefaultKey(Effect.succeed("root"))),
+  identityFile: TrimmedString.pipe(
+    Schema.withDecodingDefaultKey(Effect.succeed("~/.ssh/t3_relay_ed25519")),
+  ),
+  remoteBindHost: TrimmedString.pipe(Schema.withDecodingDefaultKey(Effect.succeed("127.0.0.1"))),
+  remotePort: Schema.Int.pipe(Schema.withDecodingDefaultKey(Effect.succeed(13773))),
+});
+export type SshRelaySettings = typeof SshRelaySettings.Type;
+export const DEFAULT_SSH_RELAY_SETTINGS: SshRelaySettings = Schema.decodeSync(SshRelaySettings)({});
+
 export const ServerSettings = Schema.Struct({
   // Null means unmigrated; empty is authoritative and must not resurrect cleared preferences.
   favorites: Schema.NullOr(ModelFavorites).pipe(Schema.withDecodingDefault(Effect.succeed(null))),
@@ -1488,6 +1503,10 @@ export const ServerSettings = Schema.Struct({
   worktreeCleanup: WorktreeCleanup.pipe(Schema.withDecodingDefault(Effect.succeed(null))),
   storageCleanup: StorageCleanupSettings.pipe(
     Schema.withDecodingDefault(Effect.succeed(Schema.decodeSync(StorageCleanupSettings)({}))),
+  ),
+  /** Keeps this machine reachable from a remote server through an ssh reverse tunnel. */
+  sshRelay: SshRelaySettings.pipe(
+    Schema.withDecodingDefault(Effect.succeed(Schema.decodeSync(SshRelaySettings)({}))),
   ),
 
   worktreesDirectory: TrimmedString.pipe(Schema.withDecodingDefault(Effect.succeed(""))),
@@ -1800,6 +1819,7 @@ const ENCODED_DEFAULT_SERVER_SETTINGS = encodeServerSettingsJson(
 
 const SPARSE_NESTED_SETTINGS_KEYS: ReadonlySet<string> = new Set([
   "storageCleanup",
+  "sshRelay",
   "agentFeedback",
   "cloudSpeechCredentials",
   "observability",
@@ -2316,6 +2336,17 @@ export const ServerSettingsPatch = Schema.Struct({
       worktreeUnchanged: Schema.optionalKey(Schema.Boolean),
       browserArtifactsAfterDays: Schema.optionalKey(StorageRetentionDays),
       logsAfterDays: Schema.optionalKey(StorageRetentionDays),
+    }),
+  ),
+  sshRelay: Schema.optionalKey(
+    Schema.Struct({
+      enabled: Schema.optionalKey(Schema.Boolean),
+      host: Schema.optionalKey(TrimmedString),
+      port: Schema.optionalKey(Schema.Int),
+      user: Schema.optionalKey(TrimmedString),
+      identityFile: Schema.optionalKey(TrimmedString),
+      remoteBindHost: Schema.optionalKey(TrimmedString),
+      remotePort: Schema.optionalKey(Schema.Int),
     }),
   ),
   worktreesDirectory: Schema.optionalKey(TrimmedString),
