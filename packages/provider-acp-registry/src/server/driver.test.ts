@@ -569,6 +569,27 @@ describe("acpRegistrySnapshotReadiness", () => {
     );
     expect(live.models.find((m) => m.slug === "kmodel")?.name).toBe("Kimi-K3.2-Flash（×0.10）");
   });
+
+  it("derives credit multiplier badges from WorkBuddy x-prefixed credit descriptions", () => {
+    const provider = providerWithModels(
+      [
+        { id: "minimax-m4", name: "MiniMax-M4", description: "x0.35 credits" },
+        { id: "qwen4-max", name: "Qwen4-Max", description: "x0.53" },
+        { id: "hy4.1-flash", name: "Hy4.1 flash", description: "x0.00 credits" },
+        { id: "hy4.1-flash-paid", name: "Hy4.1 flash", description: "x0.03 credits" },
+        { id: "prose", name: "Prose Model", description: "Cost: x0.29 credits per request" },
+      ],
+      "minimax-m4",
+    );
+
+    expect(provider.models.map((m) => m.name)).toEqual([
+      "MiniMax-M4（×0.35）",
+      "Qwen4-Max（×0.53）",
+      "Hy4.1 flash（免费）",
+      "Hy4.1 flash（×0.03）",
+      "Prose Model",
+    ]);
+  });
 });
 
 describe("acpRegistryProbeTtlMs", () => {

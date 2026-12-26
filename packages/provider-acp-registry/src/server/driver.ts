@@ -178,8 +178,9 @@ const MAINTENANCE = makeManualOnlyProviderMaintenanceCapabilities({
 const MODEL_NAME_MULTIPLIER_SUFFIX = /(?:\s*[（(]\s*(?:×\s*[0-9]+(?:\.[0-9]+)?|免费)\s*[）)])\s*$/u;
 
 // Qoder advertises credit multipliers in the ACP description while most of its
-// model names carry the `（×N.NN）` suffix the picker parses. Normalize both to
-// the name suffix so models like Kimi-K3.2-Flash still show a multiplier badge.
+// model names carry the `（×N.NN）` suffix the picker parses. WorkBuddy returns
+// `x0.53 credits` or `x0.53` as the description. Normalize both to the name
+// suffix so models without the suffix still show a multiplier badge.
 function acpRegistryModelDisplayName(
   model: Pick<AcpRegistryProbeModel, "name" | "description">,
 ): string {
@@ -189,6 +190,12 @@ function acpRegistryModelDisplayName(
     const match = /^([0-9]+(?:\.[0-9]+)?)x Credit$/u.exec(part);
     if (match?.[1] !== undefined) {
       return `${model.name}（×${match[1]}）`;
+    }
+    const workBuddyMatch = /^x([0-9]+(?:\.[0-9]+)?)(?:\s+credits?)?$/iu.exec(part);
+    if (workBuddyMatch?.[1] !== undefined) {
+      return Number(workBuddyMatch[1]) === 0
+        ? `${model.name}（免费）`
+        : `${model.name}（×${workBuddyMatch[1]}）`;
     }
   }
   return descriptionParts.includes("Free") ? `${model.name}（免费）` : model.name;
